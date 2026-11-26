@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Benefícios Upper Group, protótipo v2 do fluxo mensal</title>
+<style>
+:root {
+  --noite: #0F2A44;
+  --noite-2: #17385A;
+  --noite-texto: #C9D6E5;
+  --papel: #F4F6FA;
+  --superficie: #FFFFFF;
+  --tinta: #14202E;
+  --tinta-2: #46536A;
+  --tinta-3: #5E6A7E;
+  --traco: #E1E6EE;
+  --traco-forte: #C2CBD8;
+  --marca: #1F5A96;
+  --marca-escuro: #174777;
+  --marca-fundo: #E8F0F9;
+  --agua: #0E8C7E;
+  --agua-escuro: #0A6B60;
+  --agua-fundo: #E2F4F1;
+  --ok: #1E7A4C;
+  --ok-fundo: #E5F3EB;
+  --alerta: #8A5A00;
+  --alerta-fundo: #FCF2DF;
+  --erro: #B3261E;
+  --erro-fundo: #FBE8E6;
+  --f-disp: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+  --f-texto: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --curva-entra: cubic-bezier(0.23, 1, 0.32, 1);
+  --curva-move: cubic-bezier(0.77, 0, 0.175, 1);
+  --sombra-cartao: 0 1px 2px rgb(20 32 46 / 0.06), 0 6px 20px rgb(20 32 46 / 0.06);
+  --sombra-flutuante: 0 16px 40px rgb(20 32 46 / 0.18);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 56px; }
+body { margin: 0; background: var(--papel); color: var(--tinta); font: 14px/1.5 var(--f-texto); }
+body.travado { overflow: hidden; }
+[hidden] { display: none !important; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, fieldset { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+fieldset { padding: 0; border: 0; min-width: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, a, [role="tab"], select, input { touch-action: manipulation; }
+.mono { font-family: var(--f-mono); font-size: 13px; }
+.suave { color: var(--tinta-3); }
+.pequeno { font-size: 12px; }
+.so-leitor {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.pular:focus { position: fixed; left: 16px; top: 48px; width: auto; height: auto; margin: 0; clip-path: none; z-index: 70;
+  padding: 8px 16px; background: var(--superficie); border-radius: 8px; box-shadow: var(--sombra-flutuante); }
+.sem-js { padding: 24px; font-size: 16px; }
+:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+.nav :focus-visible, .login-marca :focus-visible, .faixa-proto :focus-visible { outline-color: #fff; }
+
+/* Ícones Lucide inline */
+.ico { display: inline-flex; flex: none; }
+.ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ico.peq svg { width: 16px; height: 16px; }
+
+/* Faixa de protótipo */
+.faixa-proto {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 40px; padding: 4px 16px; background: var(--tinta); color: #fff; font-size: 12px;
+}
+.faixa-proto .btn { color: #fff; border-color: rgb(255 255 255 / 0.5); min-height: 32px; padding: 4px 12px; }
+@media (hover: hover) and (pointer: fine) { .faixa-proto .btn:hover:not(:disabled) { background: rgb(255 255 255 / 0.14); } }
+
+/* Botões */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px; padding: 8px 16px; border-radius: 8px; border: 1px solid transparent;
+  background: transparent; font-weight: 600; font-size: 14px; cursor: pointer; text-align: center;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
+}
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn.principal-btn { background: var(--marca); color: #fff; }
+.btn.secundario { border-color: var(--traco-forte); background: var(--superficie); color: var(--tinta); }
+.btn.discreto { color: var(--marca); padding: 8px; min-height: 32px; }
+.btn.pequeno { min-height: 32px; padding: 4px 12px; font-size: 13px; }
+.btn.largo { width: 100%; min-height: 44px; }
+.btn:disabled { cursor: not-allowed; background: var(--papel); border-color: var(--traco); color: var(--tinta-3); }
+@media (hover: hover) and (pointer: fine) {
+  .btn.principal-btn:hover:not(:disabled) { background: var(--marca-escuro); }
+  .btn.secundario:hover:not(:disabled) { background: var(--papel); }
+  .btn.discreto:hover:not(:disabled) { background: var(--marca-fundo); }
+}
+td .btn.discreto { margin-left: -8px; }
+
+/* Login */
+.login { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); min-height: calc(100vh - 40px); }
+.login-marca {
+  position: relative; overflow: hidden; display: flex; align-items: center; padding: 48px; color: var(--noite-texto);
+  background: linear-gradient(120deg, var(--noite), var(--noite-2), var(--noite));
+  background-size: 200% 200%; animation: fundo-desliza 18s ease-in-out infinite alternate;
+}
+.brilho { position: absolute; width: 560px; height: 560px; border-radius: 50%; pointer-events: none; }
+.brilho-a { top: -160px; left: -120px; background: radial-gradient(circle, rgb(31 90 150 / 0.35), transparent 68%);
+  animation: deriva-a 18s ease-in-out infinite alternate; }
+.brilho-b { bottom: -200px; right: -120px; background: radial-gradient(circle, rgb(14 140 126 / 0.3), transparent 68%);
+  animation: deriva-b 18s ease-in-out infinite alternate; }
+.login-marca-conteudo { position: relative; max-width: 520px; }
+.login-titulo { font: 600 44px/1.05 var(--f-disp); letter-spacing: -0.015em; color: #fff; }
+.login-linha { margin-top: 16px; max-width: 34ch; font-size: 20px; line-height: 1.4; }
+.login-lado { display: flex; align-items: center; justify-content: center; padding: 32px; }
+.login-cartao {
+  width: 100%; max-width: 440px; padding: 32px; background: var(--superficie); border-radius: 12px;
+  box-shadow: var(--sombra-flutuante);
+  transition: opacity 200ms ease, transform 200ms var(--curva-entra);
+}
+.login-cartao.saindo { opacity: 0; transform: scale(0.98); }
+.login-cartao h2 { font: 600 24px/1.1 var(--f-disp); letter-spacing: -0.015em; margin-bottom: 4px; }
+.login-cartao form { margin-top: 24px; }
+.login-cartao .campo input { min-height: 44px; }
+.perfis legend { padding: 0; margin-bottom: 8px; font-size: 12px; font-weight: 600; color: var(--tinta-2); }
+.perfis { margin-top: 16px; }
+.perfil-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.perfil-card {
+  position: relative; display: flex; flex-direction: column; gap: 4px; padding: 12px; cursor: pointer;
+  border: 1px solid var(--traco-forte); border-radius: 12px; background: var(--superficie);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.perfil-card input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.perfil-card.marcado { border-color: var(--marca); background: var(--marca-fundo); box-shadow: 0 0 0 1px var(--marca); }
+.perfil-card:has(input:focus-visible) { outline: 2px solid var(--marca); outline-offset: 2px; }
+.perfil-titulo { font-weight: 600; }
+.perfil-desc { font-size: 12px; color: var(--tinta-2); }
+.login-cartao .btn.principal-btn { margin-top: 24px; }
+.divisor { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--tinta-3); font-size: 12px; }
+.divisor::before, .divisor::after { content: ""; flex: 1; height: 1px; background: var(--traco); }
+.selo-linha { margin-top: 8px; text-align: center; }
+.login-aviso { margin-top: 24px; }
+
+.preparando { position: fixed; inset: 40px 0 0 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: var(--noite); color: #fff; }
+.preparando-caixa { width: min(320px, 80vw); }
+.preparando-caixa p { margin-bottom: 16px; font: 600 20px/1.2 var(--f-disp); }
+.esqueleto-noite { display: block; height: 12px; margin-top: 12px; border-radius: 8px;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.1) 25%, rgb(255 255 255 / 0.22) 50%, rgb(255 255 255 / 0.1) 75%);
+  background-size: 200% 100%; animation: brilho-esq 1.4s linear infinite; }
+.esqueleto-noite:nth-child(3) { width: 70%; }
+.esqueleto-noite:nth-child(4) { width: 45%; }
+
+/* Estrutura do sistema */
+.app { display: grid; grid-template-columns: 248px minmax(0, 1fr); align-items: start; }
+.app-entra { animation: fade-entra 240ms ease both; }
+.nav {
+  position: sticky; top: 40px; height: calc(100vh - 40px); overflow: auto; display: flex; flex-direction: column;
+  background: var(--noite); color: var(--noite-texto); padding: 24px 12px;
+}
+.nav-marca { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; padding: 0 12px 24px; grid-area: marca; }
+.nav-marca strong { font: 600 20px/1.1 var(--f-disp); letter-spacing: -0.015em; color: #fff; }
+.nav-marca span { font-size: 13px; }
+.nav ul { position: relative; flex: 1; grid-area: itens; }
+.nav li + li { margin-top: 4px; }
+.nav a {
+  position: relative; display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 8px 12px;
+  border-radius: 8px; color: var(--noite-texto); text-decoration: none; font-weight: 500;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.nav a[aria-current="page"] { background: var(--noite-2); color: #fff; font-weight: 600; }
+.nav a[aria-current="page"]::before {
+  content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0;
+  background: var(--agua); transform-origin: center; animation: filete 240ms var(--curva-entra) both;
+}
+@media (hover: hover) and (pointer: fine) { .nav a:hover { background: var(--noite-2); color: #fff; } }
+.nav-pe {
+  grid-area: pe; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-top: 16px; padding: 16px 12px 0; border-top: 1px solid rgb(201 214 229 / 0.2);
+}
+.pe-rotulo { display: block; font-size: 12px; }
+.nav-pe strong { color: #fff; font-size: 13px; }
+.btn-sair {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 12px; border-radius: 8px;
+  border: 1px solid rgb(201 214 229 / 0.4); background: transparent; color: var(--noite-texto); cursor: pointer; font-weight: 600; font-size: 13px;
+  transition: background-color 150ms ease, color 150ms ease, transform 120ms ease;
+}
+.btn-sair:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .btn-sair:hover { background: var(--noite-2); color: #fff; } }
+
+.principal { min-width: 0; padding: 24px 32px 48px; }
+.principal:focus { outline: none; }
+.ciclo { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; margin-bottom: 24px; color: var(--tinta-2); font-size: 13px; }
+.ciclo strong { font: 600 16px/1.2 var(--f-disp); color: var(--tinta); }
+.ciclo strong::after { content: "·"; margin-left: 8px; font-weight: 400; color: var(--tinta-3); }
+.cab-tela { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 16px; margin-bottom: 8px; }
+h1 { font: 600 24px/1.1 var(--f-disp); letter-spacing: -0.015em; }
+h1:focus { outline: none; }
+h2 { font: 600 20px/1.1 var(--f-disp); letter-spacing: -0.015em; }
+h2.h-peq { font: 600 14px/1.3 var(--f-texto); letter-spacing: 0; }
+h3 { font-size: 14px; font-weight: 600; }
+.secao { margin-top: 32px; }
+.secao > h2 { margin-bottom: 12px; }
+.fonte { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; color: var(--tinta-2); font-size: 13px; }
+.bloco-fontes { margin-bottom: 24px; }
+
+/* Selos */
+.selo {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; line-height: 1.2; white-space: nowrap; vertical-align: middle;
+}
+.selo.ok { background: var(--ok-fundo); color: var(--ok); }
+.selo.alerta { background: var(--alerta-fundo); color: var(--alerta); }
+.selo.erro { background: var(--erro-fundo); color: var(--erro); }
+.selo.agua { background: var(--agua-fundo); color: var(--agua-escuro); }
+.selo.neutro { border: 1px solid var(--traco-forte); color: var(--tinta-2); }
+.selo.confirmar { border: 1px dashed var(--traco-forte); color: var(--tinta-2); background: transparent; white-space: normal; font-weight: 500; }
+.selo .ico svg { width: 12px; height: 12px; stroke-width: 3; }
+.selo.pop { animation: pop 320ms var(--curva-entra) both; }
+
+/* Cartões e superfícies */
+.indicador, .estado, .painel-regra, .passo-cartao, .detalhe-resc, .cartao, .item-resc, .card-un, .grafico, details.conferidas {
+  background: var(--superficie); border-radius: 12px; box-shadow: var(--sombra-cartao);
+}
+.rolagem { overflow-x: auto; background: var(--superficie); border: 1px solid var(--traco); border-radius: 12px; box-shadow: var(--sombra-cartao); }
+
+/* Indicadores */
+.indicadores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 24px 0; }
+.indicadores.vg { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.indicador.larg-2 { grid-column: span 2; }
+.indicador.larg-3 { grid-column: span 3; }
+.indicador { display: flex; flex-direction: column; gap: 4px; padding: 16px; }
+.indicador-topo { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: 8px; }
+.icone-q { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; }
+.icone-q.marca { background: var(--marca-fundo); color: var(--marca); }
+.icone-q.agua { background: var(--agua-fundo); color: var(--agua-escuro); }
+.icone-q.alerta { background: var(--alerta-fundo); color: var(--alerta); }
+.icone-q.erro { background: var(--erro-fundo); color: var(--erro); }
+.indicador .valor { display: block; font: 600 32px/1.1 var(--f-disp); letter-spacing: -0.015em; font-variant-numeric: tabular-nums; }
+.indicador .rotulo { display: block; font-size: 12px; color: var(--tinta-3); }
+.indicador .nota { display: block; margin-top: 4px; font-size: 12px; color: var(--tinta-2); }
+.indicador-topo > span { display: flex; }
+.anel { display: block; width: 44px; height: 44px; transform: rotate(-90deg); }
+.anel circle { fill: none; stroke-width: 5; }
+.anel .trilho { stroke: var(--agua-fundo); }
+.anel .arco { stroke: var(--agua); stroke-linecap: round; stroke-dasharray: var(--anel-total); stroke-dashoffset: var(--anel-final); }
+.mini-barra { height: 6px; margin-top: 8px; border-radius: 999px; background: var(--agua-fundo); overflow: hidden; }
+.mini-barra i { display: block; height: 100%; background: var(--agua); border-radius: 999px; transform-origin: left; transform: scaleX(var(--f)); }
+
+/* Cartões de unidade (Recebimento) */
+.cartoes-un { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.card-un { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.card-un h2 { font: 600 16px/1.2 var(--f-disp); white-space: nowrap; }
+.card-un-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.card-meta { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font-size: 13px; }
+.card-meta dt { color: var(--tinta-3); }
+.card-meta dd { margin: 0; overflow-wrap: anywhere; }
+.leitura { height: 6px; border-radius: 999px; background: var(--traco); overflow: hidden; }
+.leitura i { display: block; height: 100%; background: var(--agua); border-radius: 999px; transform-origin: left; }
+.leitura.andamento i { width: 35%; animation: indeterminado 1.4s var(--curva-move) infinite; }
+.leitura.parada { background: var(--erro-fundo); }
+.leitura.parada i { display: none; }
+.leitura.vazia { background: transparent; border: 1px dashed var(--traco-forte); }
+.leitura.vazia i { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .card-un { transition: transform 150ms ease, box-shadow 150ms ease; }
+  .card-un:hover { transform: translateY(-2px); }
+}
+
+/* Tabelas */
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+th {
+  position: sticky; top: 0; background: var(--superficie); text-align: left; font-size: 12px; font-weight: 600;
+  color: var(--tinta-3); padding: 8px 12px; border-bottom: 1px solid var(--traco); white-space: nowrap;
+}
+td { padding: 8px 12px; border-bottom: 1px solid var(--traco); vertical-align: top; height: 40px; }
+tbody tr:last-child td { border-bottom: 0; }
+th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.resolvida td { background: var(--ok-fundo); }
+.nome { font-weight: 600; }
+td.nome, td.col-un, td.col-ben { white-space: nowrap; }
+.matricula { color: var(--tinta-3); }
+.achado { margin-top: 4px; color: var(--tinta-2); min-width: 200px; }
+.col-larga { min-width: 240px; }
+.col-nome { min-width: 168px; }
+.col-sit { min-width: 200px; }
+.col-ben { white-space: nowrap; }
+.col-fonte { min-width: 280px; }
+.empilha > * + * { margin-top: 4px; }
+.empilha-8 > * + * { margin-top: 8px; }
+.dica-rolagem { display: block; margin-bottom: 4px; font-size: 12px; color: var(--tinta-3); }
+.total-linha td { font-weight: 600; background: var(--papel); }
+
+/* Esqueleto */
+.esqueleto { display: block; height: 12px; border-radius: 8px; background: linear-gradient(90deg, var(--traco) 25%, #F1F4F9 50%, var(--traco) 75%);
+  background-size: 200% 100%; animation: brilho-esq 1.4s linear infinite; }
+.esqueleto.largo { width: 160px; }
+.esqueleto.medio { width: 96px; }
+.esqueleto.curto { width: 56px; }
+
+/* Mensagens de estado */
+.estado { padding: 24px; }
+.estado.erro-estado { background: var(--erro-fundo); box-shadow: none; border: 1px solid var(--erro); }
+.estado p + p, .estado p + .btn, .estado .selo + .btn { margin-top: 12px; }
+.estado .titulo-estado { font-weight: 600; }
+.aviso { padding: 12px 16px; border-radius: 12px; background: var(--alerta-fundo); color: var(--alerta); }
+.nota-pergunta { margin: 16px 0; padding: 12px 16px; background: var(--marca-fundo); border-left: 3px solid var(--marca); border-radius: 12px; }
+.nota-pergunta .rotulo-pergunta { display: block; font-size: 12px; font-weight: 600; color: var(--marca); margin-bottom: 4px; }
+.nota-pergunta li + li { margin-top: 4px; }
+
+/* Conferência */
+.abas { display: flex; gap: 4px; overflow-x: auto; margin: 24px 0 16px; border-bottom: 1px solid var(--traco); }
+.aba {
+  flex: none; min-height: 40px; padding: 8px 16px; border: 0; border-bottom: 2px solid transparent;
+  background: transparent; color: var(--tinta-2); font-weight: 500; cursor: pointer; border-radius: 8px 8px 0 0;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.aba[aria-selected="true"] { color: var(--marca); border-bottom-color: var(--marca); font-weight: 600; background: var(--marca-fundo); }
+.contagem { display: inline-block; font-variant-numeric: tabular-nums; }
+.contagem.pulsa { animation: pulsa 300ms var(--curva-entra); }
+@media (hover: hover) and (pointer: fine) { .aba:hover { background: var(--superficie); } .aba[aria-selected="true"]:hover { background: var(--marca-fundo); } }
+.conf-grade { display: grid; grid-template-columns: minmax(0, 1fr) 264px; gap: 16px; align-items: start; }
+.painel-regra { padding: 16px; }
+.painel-regra h2 { margin-bottom: 8px; }
+.painel-regra li + li { margin-top: 8px; }
+.acoes { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 160px; }
+.acoes .btn { width: 100%; }
+.form-manter { margin-top: 8px; width: 100%; }
+.form-manter label, .campo label { display: block; font-size: 12px; font-weight: 600; color: var(--tinta-2); margin-bottom: 4px; }
+.form-manter .linha-botoes { display: flex; gap: 4px; margin-top: 8px; }
+.resolvido-texto { display: flex; align-items: flex-start; gap: 4px; color: var(--ok); font-weight: 600; margin-bottom: 4px; }
+.ico-check path { stroke-dasharray: 24; stroke-dashoffset: 0; }
+tr.recem .ico-check path, .passo.recem .passo-num .ico-check path { animation: desenha 300ms ease-out both; }
+.passo.recem .passo-num .ico-check path { animation-duration: 400ms; }
+input[type="text"], input[type="password"], input[type="date"], input[type="file"], select, textarea {
+  width: 100%; min-height: 40px; padding: 8px 12px; background: var(--superficie);
+  border: 1px solid var(--traco-forte); border-radius: 8px;
+}
+input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--erro); }
+.erro-campo { margin-top: 4px; font-size: 12px; color: var(--erro); }
+.barra-aprovacao { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 16px; }
+details.conferidas { margin-top: 16px; }
+details.conferidas summary { cursor: pointer; padding: 12px 16px; font-weight: 600; border-radius: 12px; }
+details.conferidas .rolagem { border: 0; border-top: 1px solid var(--traco); border-radius: 0 0 12px 12px; box-shadow: none; }
+.demais { margin-top: 16px; color: var(--tinta-2); }
+
+/* Exceções */
+.filtros { display: flex; flex-wrap: wrap; gap: 16px; margin: 24px 0 16px; }
+.filtros .campo { min-width: 200px; }
+.filtros .campo + .campo { margin-top: 0; }
+
+/* Fechamento */
+.passos { display: grid; gap: 12px; }
+.passo { position: relative; padding-left: 48px; }
+.passo-num {
+  position: absolute; left: 0; top: 12px; z-index: 1; display: flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 999px; background: var(--superficie); border: 2px solid var(--traco-forte);
+  font-size: 12px; font-weight: 600; color: var(--tinta-2);
+}
+.passo.atual .passo-num { border-color: var(--marca); color: var(--marca); }
+.passo.feito .passo-num { background: var(--agua); border-color: var(--agua); color: #fff; }
+.passo-num .ico svg { width: 14px; height: 14px; stroke-width: 3; }
+.passo:not(:last-child)::before { content: ""; position: absolute; left: 13px; top: 40px; bottom: -12px; width: 2px; background: var(--traco); }
+.passo.feito:not(:last-child)::after { content: ""; position: absolute; left: 13px; top: 40px; bottom: -12px; width: 2px; background: var(--agua); transform-origin: top; }
+.passo.recem:not(:last-child)::after { animation: preenche 400ms var(--curva-move) both; }
+.passo-cartao { padding: 16px; }
+.passo.bloqueado .passo-cartao { background: var(--papel); box-shadow: none; border: 1px solid var(--traco); }
+.passo-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; }
+.passo-corpo > * + * { margin-top: 12px; }
+.opcoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.opcao { border: 1px solid var(--traco); border-radius: 12px; padding: 16px; background: var(--superficie); }
+.opcao > * + * { margin-top: 8px; }
+.resultado { color: var(--ok); font-weight: 600; }
+.linha-fora { margin-top: 12px; color: var(--tinta-2); }
+
+/* Rescisões */
+.cartoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 24px 0; }
+.cartao { padding: 16px; }
+.cartao.ativo { background: var(--marca-fundo); box-shadow: inset 0 0 0 1px var(--marca); }
+.cartao.esmaecido { background: var(--papel); box-shadow: none; border: 1px dashed var(--traco-forte); color: var(--tinta-2); }
+.cartao .selo { margin-top: 8px; }
+.resc-grade { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; align-items: start; }
+.lista-resc { display: grid; gap: 8px; }
+.item-resc {
+  width: 100%; min-width: 0; text-align: left; padding: 12px 16px; border: 1px solid transparent; cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+.item-resc[aria-current="true"] { border-color: var(--marca); background: var(--marca-fundo); }
+.item-resc .selo { white-space: normal; }
+.item-resc > * + * { margin-top: 4px; }
+@media (hover: hover) and (pointer: fine) { .item-resc:hover { transform: translateY(-2px); } }
+.detalhe-resc { padding: 16px; }
+.detalhe-resc > * + * { margin-top: 16px; }
+.detalhe-resc .rolagem { box-shadow: none; }
+.detalhe-resc .selo { white-space: normal; }
+.calc { color: var(--tinta-2); }
+
+/* Visão geral */
+.grafico { padding: 24px; }
+.grafico-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+.grafico-area { position: relative; padding-bottom: 32px; }
+.grade-v { position: absolute; top: 0; bottom: 32px; width: 1px; background: var(--traco); left: calc(132px + (100% - 252px) * var(--f)); }
+.eixo-rotulo { position: absolute; bottom: 4px; transform: translateX(-50%); font-size: 12px; color: var(--tinta-3); white-space: nowrap;
+  left: calc(132px + (100% - 252px) * var(--f)); }
+.barra-linha { position: relative; display: grid; grid-template-columns: 120px minmax(0, 1fr); column-gap: 12px; align-items: center;
+  height: 22px; margin-bottom: 2px; border-radius: 4px; }
+.barra-rotulo { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.barra-pista { display: flex; align-items: center; min-width: 0; }
+.barra { flex: none; width: calc((100% - 120px) * var(--k)); height: 20px; background: var(--agua); border-radius: 0 4px 4px 0; transform-origin: left; }
+.barra-pista { position: relative; }
+.barra-valor { position: relative; margin-left: 4px; padding: 0 4px; background: var(--superficie); font-size: 13px; font-variant-numeric: tabular-nums; color: var(--tinta); white-space: nowrap; }
+.dica-grafico {
+  position: absolute; top: 50%; z-index: 2; transform: translateY(-50%); padding: 2px 8px; border-radius: 4px;
+  background: var(--tinta); color: #fff; font-size: 12px; line-height: 1.3; white-space: nowrap;
+  left: calc(132px + (100% - 252px) * var(--k) + 116px);
+  opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 150ms ease, visibility 150ms;
+}
+.barra-linha.dica-esq .dica-grafico { left: auto; right: calc(100% - 132px - (100% - 252px) * var(--k) + 8px); }
+.barra-linha:focus-visible .dica-grafico { opacity: 1; visibility: visible; }
+@media (hover: hover) and (pointer: fine) { .barra-linha:hover .dica-grafico { opacity: 1; visibility: visible; } }
+.barra-linha.sem-barra .barra-valor { margin-left: 0; color: var(--tinta-3); }
+
+/* Modal, painel lateral e toast */
+.sobreposicao {
+  position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgb(20 32 46 / 0.45); opacity: 0; overscroll-behavior: contain; transition: opacity 220ms ease;
+}
+.sobreposicao.aberto { opacity: 1; }
+.sobreposicao.lateral { justify-content: flex-end; align-items: stretch; }
+.modal {
+  display: flex; flex-direction: column; width: 100%; max-width: 640px; max-height: 100%;
+  background: var(--superficie); border-radius: 12px; box-shadow: var(--sombra-flutuante);
+  transform: scale(0.95); transition: transform 220ms var(--curva-entra);
+}
+.sobreposicao.aberto .modal { transform: none; }
+.sobreposicao.lateral .modal { max-width: 480px; transform: translateX(16px); }
+.sobreposicao.lateral.aberto .modal { transform: none; }
+.modal-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px; border-bottom: 1px solid var(--traco); }
+.modal-corpo { padding: 16px 24px; overflow: auto; overscroll-behavior: contain; }
+.modal-corpo > * + * { margin-top: 16px; }
+.modal-rodape { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--traco); }
+.btn-fechar { min-width: 40px; padding: 8px; }
+.btn-fechar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.email-meta { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; font-size: 13px; }
+.email-meta dt { color: var(--tinta-3); }
+.email-meta dd { font-weight: 600; }
+.email-corpo { padding: 16px; background: var(--papel); border-radius: 12px; }
+.email-corpo > * + * { margin-top: 12px; }
+.campo + .campo, .campo + .linha-2, .linha-2 + .campo { margin-top: 16px; }
+.linha-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.linha-2 .campo + .campo { margin-top: 0; }
+textarea { min-height: 80px; resize: vertical; }
+
+.toast {
+  position: fixed; right: 24px; bottom: 24px; z-index: 60; max-width: 360px; padding: 12px 16px;
+  background: var(--tinta); color: #fff; border-radius: 8px; box-shadow: var(--sombra-flutuante);
+  opacity: 0; transform: translateY(12px); pointer-events: none;
+  transition: opacity 240ms ease, transform 240ms var(--curva-entra);
+}
+.toast.visivel { opacity: 1; transform: none; }
+
+/* Movimento */
+@keyframes fundo-desliza { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+@keyframes deriva-a { to { transform: translate(140px, 90px) scale(1.12); } }
+@keyframes deriva-b { to { transform: translate(-120px, -80px) scale(1.1); } }
+@keyframes brilho-esq { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes fade-entra { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tela-entra { from { opacity: 0; transform: translateY(8px); } }
+@keyframes filete { from { transform: scaleY(0.2); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.95); } }
+@keyframes pulsa { 50% { transform: scale(1.3); } }
+@keyframes desenha { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+@keyframes preenche { from { transform: scaleY(0); } }
+@keyframes cresce { from { transform: scaleX(0); } }
+@keyframes anel { from { stroke-dashoffset: var(--anel-total); } }
+@keyframes indeterminado { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+.entrando { animation: tela-entra 240ms var(--curva-entra) both; }
+.casc { animation: tela-entra 240ms var(--curva-entra) both; animation-delay: calc(var(--i, 0) * 40ms); }
+.entrando .barra { animation: cresce 600ms var(--curva-entra) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.entrando .leitura:not(.andamento) i { animation: cresce 600ms var(--curva-entra) both; }
+.entrando .mini-barra i { animation: cresce 700ms var(--curva-entra) both; }
+.entrando .anel .arco { animation: anel 900ms var(--curva-entra) both; }
+
+
+/* Blur Reveal (modelos/efeitos.html) */
+.sp-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+[data-sp-letras] { position: relative; }
+.sp-palavra { display: inline-block; white-space: nowrap; }
+.sp-letra { display: inline-block; opacity: 0; filter: blur(8px); transform: translateY(8px); }
+.sp-ativo .sp-letra { animation: sp-blur 0.6s cubic-bezier(.23, 1, .32, 1) both; animation-delay: calc(var(--i) * 30ms); }
+@keyframes sp-blur { from { opacity: 0; filter: blur(8px); transform: translateY(8px); } to { opacity: 1; filter: blur(0); transform: none; } }
+@keyframes sp-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Celular e telas médias */
+@media (max-width: 1500px) {
+  .conf-grade { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1100px) {
+  .indicadores, .indicadores.vg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .indicador.larg-2, .indicador.larg-3 { grid-column: auto; }
+  .cartoes-un { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .resc-grade { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .login { grid-template-columns: minmax(0, 1fr); }
+  .login-marca { padding: 32px 24px; }
+  .login-titulo { font-size: 32px; }
+  .login-linha { font-size: 16px; }
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .nav {
+    position: static; height: auto; display: grid; padding: 12px 16px 8px;
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "marca pe" "itens itens";
+  }
+  .nav-marca { padding: 0 0 8px; }
+  .nav-pe { margin: 0; padding: 0 0 8px; border-top: 0; }
+  .nav-pe .pe-rotulo { display: none; }
+  .nav ul { display: flex; gap: 4px; overflow-x: auto; }
+  .nav li + li { margin-top: 0; }
+  .nav a { white-space: nowrap; }
+  .ciclo strong { flex-basis: 100%; }
+  .ciclo strong::after { content: none; }
+}
+@media (max-width: 767px) {
+  .principal { padding: 16px 16px 48px; }
+  .login-lado { padding: 16px; }
+  .login-cartao { padding: 24px; }
+  .perfil-grade { grid-template-columns: minmax(0, 1fr); }
+  .indicadores, .indicadores.vg { grid-template-columns: minmax(0, 1fr); }
+  .cartoes-un { grid-template-columns: minmax(0, 1fr); }
+  .opcoes, .cartoes { grid-template-columns: minmax(0, 1fr); }
+  .linha-2 { grid-template-columns: minmax(0, 1fr); }
+  .linha-2 .campo + .campo { margin-top: 16px; }
+  .toast { left: 16px; right: 16px; max-width: none; }
+  .sobreposicao { padding: 8px; }
+  .modal-cab, .modal-corpo, .modal-rodape { padding-left: 16px; padding-right: 16px; }
+  .grafico { padding: 16px; }
+  .barra-linha { grid-template-columns: 88px minmax(0, 1fr); }
+  .eixo-meio { display: none; }
+  .dica-grafico { display: none; }
+  .grade-v, .eixo-rotulo { left: calc(100px + (100% - 196px) * var(--f, var(--k))); }
+  .barra { width: calc((100% - 96px) * var(--k)); }
+}
+@media (pointer: coarse) {
+  .nav a, .btn.pequeno, .faixa-proto .btn, .btn-sair, .btn.discreto { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-letra { filter: none; transform: none; }
+  .sp-ativo .sp-letra { animation: sp-fade 0.25s ease both; animation-delay: calc(var(--i) * 6ms); }
+  .login-marca { animation: none; background-size: 100% 100%; }
+  .brilho, .esqueleto-noite { animation: none; }
+  .esqueleto { animation: none; background: var(--traco); }
+  .esqueleto-noite { background: rgb(255 255 255 / 0.14); }
+  .leitura.andamento i { animation: none; width: 60%; }
+  .nav a[aria-current="page"]::before { animation: none; }
+  .btn:active:not(:disabled), .btn-sair:active { transform: none; }
+  .modal, .sobreposicao.lateral .modal, .toast, .login-cartao.saindo { transform: none; }
+  .entrando, .casc, .app-entra { animation: fade-entra 160ms ease both; }
+  .casc { animation-delay: 0ms; }
+  .entrando .barra, .entrando .leitura:not(.andamento) i, .entrando .mini-barra i, .entrando .anel .arco { animation: none; }
+  .selo.pop { animation: fade-entra 200ms ease both; }
+  .contagem.pulsa { animation: none; }
+  tr.recem .ico-check path, .passo.recem .passo-num .ico-check path, .passo.recem:not(:last-child)::after { animation: none; }
+  .card-un:hover, .item-resc:hover { transform: none; }
+}
+</style>
+</head>
+<body>
+<noscript><p class="sem-js">Este protótipo precisa de JavaScript para abrir.</p></noscript>
+<a class="so-leitor pular" href="#principal" id="pular" hidden>Pular para o conteúdo</a>
+
+<div class="faixa-proto" id="faixa-proto">
+  <p>Protótipo para validação do fluxo. Dados fictícios.</p>
+  <button type="button" class="btn" id="btn-perguntas" hidden>Mostrar perguntas</button>
+</div>
+
+<section class="login" id="login" aria-label="Acesso" hidden>
+  <div class="login-marca">
+    <div class="brilho brilho-a" aria-hidden="true"></div>
+    <div class="brilho brilho-b" aria-hidden="true"></div>
+    <div class="login-marca-conteudo">
+      <div class="login-titulo" id="login-titulo" role="heading" aria-level="1" data-sp-letras>Benefícios Upper Group</div>
+      <p class="login-linha">Conferência mensal de benefícios, do recebimento das planilhas ao desconto na rescisão.</p>
+    </div>
+  </div>
+  <div class="login-lado">
+    <div class="login-cartao" id="login-cartao">
+      <h2>Acesso</h2>
+      <p class="suave">Informe os dados e escolha o perfil de acesso.</p>
+      <form id="form-login" novalidate>
+        <div class="campo">
+          <label for="login-email">E-mail</label>
+          <input id="login-email" name="email" type="text" inputmode="email" autocomplete="off" aria-describedby="erro-login-email">
+          <p class="erro-campo" id="erro-login-email" hidden></p>
+        </div>
+        <div class="campo">
+          <label for="login-senha">Senha</label>
+          <input id="login-senha" name="senha" type="password" autocomplete="off" aria-describedby="erro-login-senha">
+          <p class="erro-campo" id="erro-login-senha" hidden></p>
+        </div>
+        <fieldset class="perfis">
+          <legend>Perfil de acesso</legend>
+          <div class="perfil-grade">
+            <label class="perfil-card marcado">
+              <input type="radio" name="perfil" value="analista" checked>
+              <span class="perfil-titulo">Analista de benefícios</span>
+              <span class="perfil-desc">Recebe as planilhas, confere, fecha a carga e apura as rescisões.</span>
+            </label>
+            <label class="perfil-card">
+              <input type="radio" name="perfil" value="gestao">
+              <span class="perfil-titulo">Gestão de RH</span>
+              <span class="perfil-desc">Acompanha o custo e os indicadores do ciclo, além de todas as telas do fluxo.</span>
+            </label>
+          </div>
+        </fieldset>
+        <button type="submit" class="btn principal-btn largo">Entrar</button>
+        <div class="divisor"><span>ou</span></div>
+        <button type="button" class="btn secundario largo" id="btn-corporativa">Entrar com a conta corporativa</button>
+        <p class="selo-linha"><span class="selo confirmar">A confirmar: Microsoft 365 ou Google</span></p>
+      </form>
+      <p class="login-aviso suave pequeno">Protótipo: qualquer e-mail válido e qualquer senha entram. Nenhum dado é enviado.</p>
+    </div>
+  </div>
+</section>
+
+<div class="preparando" id="preparando" role="status" hidden>
+  <div class="preparando-caixa">
+    <p>Preparando sua sessão</p>
+    <span class="esqueleto-noite"></span><span class="esqueleto-noite"></span><span class="esqueleto-noite"></span>
+  </div>
+</div>
+
+<div class="app" id="app" hidden>
+  <nav class="nav" aria-label="Fluxo mensal de benefícios">
+    <div class="nav-marca"><strong>Benefícios</strong><span>Upper Group</span></div>
+    <ul>
+      <li data-so="gestao" hidden><a href="#visao-geral" data-rota="visao-geral">
+        <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></span>
+        <span>Visão geral</span></a></li>
+      <li><a href="#recebimento" data-rota="recebimento">
+        <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></span>
+        <span>Recebimento</span></a></li>
+      <li><a href="#conferencia" data-rota="conferencia">
+        <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg></span>
+        <span>Conferência</span></a></li>
+      <li><a href="#excecoes" data-rota="excecoes">
+        <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+        <span>Exceções</span></a></li>
+      <li><a href="#fechamento" data-rota="fechamento">
+        <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></span>
+        <span>Fechamento</span></a></li>
+      <li><a href="#rescisoes" data-rota="rescisoes">
+        <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="22" x2="16" y1="11" y2="11"/></svg></span>
+        <span>Rescisões</span></a></li>
+    </ul>
+    <div class="nav-pe">
+      <div><span class="pe-rotulo">Perfil</span><strong id="nav-perfil"></strong></div>
+      <button type="button" class="btn-sair" id="btn-sair">
+        <span class="ico peq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg></span>
+        <span>Sair</span></button>
+    </div>
+  </nav>
+
+  <main class="principal" id="principal" tabindex="-1">
+    <div class="ciclo" id="ciclo"></div>
+    <div id="tela"></div>
+  </main>
+</div>
+
+<div class="toast" id="toast" aria-live="polite"></div>
+<div id="camada"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Utilitários ---------- */
+
+  // Cria elemento sem innerHTML: o dado entra sempre como texto.
+  function h(tag, props) {
+    var el = document.createElement(tag);
+    var filhos = Array.prototype.slice.call(arguments, 2);
+    if (props) {
+      Object.keys(props).forEach(function (k) {
+        var v = props[k];
+        if (v === null || v === undefined || v === false) return;
+        if (k === "class") el.className = v;
+        else if (k.indexOf("on") === 0) el.addEventListener(k.slice(2).toLowerCase(), v);
+        else if (v === true) el.setAttribute(k, "");
+        else el.setAttribute(k, v);
+      });
+    }
+    anexar(el, filhos);
+    return el;
+  }
+  function anexar(el, filhos) {
+    filhos.forEach(function (f) {
+      if (f === null || f === undefined || f === false) return;
+      if (Array.isArray(f)) { anexar(el, f); return; }
+      el.append(f.nodeType ? f : document.createTextNode(String(f)));
+    });
+  }
+
+  // Dinheiro em centavos inteiros; o formato nunca usa espaço rígido.
+  function fmt(centavos) {
+    return "R$ " + (centavos / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function isoParaBr(iso) {
+    var p = iso.split("-");
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).toLocaleDateString("pt-BR");
+  }
+  function plural(n, um, varios) { return n === 1 ? um : varios; }
+  function somar(lista, fn) { return lista.reduce(function (t, x) { return t + fn(x); }, 0); }
+  // Desconto proporcional em dias, arredondado ao centavo.
+  function proporcional(centavos, dias, totalDias) { return Math.round(centavos * dias / totalDias); }
+
+  function selo(tipo, texto) { return h("span", { class: "selo " + tipo }, texto); }
+  function aConfirmar(topico) {
+    return h("span", { class: "selo confirmar" }, topico ? "A confirmar: " + topico : "A confirmar");
+  }
+  // Ícones Lucide, colados como SVG inline.
+  var ICONES = {
+    banknote: '<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+    escudo: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+    predio: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>',
+    usuarioMenos: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="22" x2="16" y1="11" y2="11"/>',
+    alerta: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    lista: '<path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/>',
+    calendario: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>'
+  };
+  function icone(nome, pequeno) {
+    var el = h("span", { class: "ico" + (pequeno ? " peq" : ""), "aria-hidden": "true" });
+    el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONES[nome] + "</svg>";
+    return el;
+  }
+  function iconeCheck() {
+    var el = icone("check", true);
+    el.classList.add("ico-check");
+    return el;
+  }
+  function seloCheck(tipo, texto, entrando) {
+    return h("span", { class: "selo " + tipo + (entrando ? " pop" : "") }, iconeCheck(), texto);
+  }
+  // Anel de progresso: a parte preenchida é a fração recebida.
+  function anel(fracao) {
+    var total = 2 * Math.PI * 18;
+    var el = h("span", { "aria-hidden": "true" });
+    el.innerHTML = '<svg class="anel" viewBox="0 0 44 44" style="--anel-total:' + total.toFixed(1) + ";--anel-final:" +
+      (total * (1 - fracao)).toFixed(1) + '"><circle class="trilho" cx="22" cy="22" r="18"/><circle class="arco" cx="22" cy="22" r="18"/></svg>';
+    return el;
+  }
+
+  function botao(rotulo, tipo, aoClicar, extras) {
+    var classe = { principal: "btn principal-btn", secundario: "btn secundario", discreto: "btn discreto" }[tipo];
+    var props = { type: "button", class: classe, onClick: aoClicar };
+    if (extras) Object.keys(extras).forEach(function (k) { props[k] = extras[k]; });
+    if (props.pequeno) { props.class += " pequeno"; delete props.pequeno; }
+    return h("button", props, rotulo);
+  }
+
+  /* ---------- Estado único ---------- */
+
+  var DATA_REFERENCIA = "2026-12-15";
+
+  var estado = {
+    perguntas: false,
+    perfil: null,
+    graficoTabela: false,
+    unidades: [
+      { id: "sorocaba", nome: "Sorocaba", linhas: 262, recebidaEm: "14/12, 09:42", arquivo: "Beneficios_Sorocaba_jan27.xlsx",
+        leitura: "concluida", aprovada: false, valorBase: 19641260,
+        regra: ["Vale-refeição de R$ 32,40 por dia útil, 22 dias, somando R$ 712,80.",
+                "Vale-transporte conforme trajeto declarado.",
+                "Plano médico: titular subsidiado pela empresa; dependente descontado em folha."] },
+      { id: "mogi", nome: "Mogi Guaçu", linhas: 183, recebidaEm: "15/12, 11:08", arquivo: "BENEF MOGI JANEIRO.xlsx",
+        leitura: "concluida", aprovada: false, valorBase: 12893715,
+        regra: ["Vale-refeição de R$ 30,10 por dia útil, 22 dias, somando R$ 662,20.",
+                "Vale-transporte conforme trajeto declarado.",
+                "Plano médico: titular subsidiado; dependente descontado em folha."] },
+      { id: "minas", nome: "Minas Gerais", linhas: 148, recebidaEm: "15/12, 16:55", arquivo: "Beneficios MG 01-2027.xlsx",
+        leitura: "carregando", aprovada: false, valorBase: 10124890 },
+      { id: "mcr", nome: "MCR (Natal)", linhas: 139, recebidaEm: "13/12, 10:21", arquivo: "mcr_beneficios_01-2027.xlsx",
+        leitura: "erro", aprovada: false, valorBase: 9431672 },
+      { id: "maranhao", nome: "Maranhão", linhas: 171, recebidaEm: "12/12, 08:30", arquivo: "Beneficios MA jan.xlsx",
+        leitura: "concluida", aprovada: true, valorBase: 11287044,
+        nota: "Benefício padrão da unidade, sem carta-proposta",
+        regraTexto: "Benefício padrão para todos os colaboradores da unidade. Não há carta-proposta." },
+      { id: "sergipe", nome: "Sergipe", linhas: 97, recebidaEm: null, arquivo: null,
+        leitura: "ausente", aprovada: false, valorBase: null, cobranca: null }
+    ],
+    divergencias: [
+      { id: "d1", unidadeId: "sorocaba", nome: "Rafael Nogueira Prado", matricula: "004817", beneficio: "Vale-refeição",
+        valorPlanilha: 71280, esperado: 0, selo: ["erro", "Desligado na lista"],
+        achado: "No Protheus, desligado em 09/12/2026.", sugerida: "remover", decisao: null },
+      { id: "d2", unidadeId: "sorocaba", nome: "Luana Ferraz Bittencourt", matricula: "003562", beneficio: "Auxílio-moradia",
+        valorPlanilha: 145000, esperado: 0, selo: ["alerta", "Exceção vencida"],
+        achado: "A carta-proposta prevê o auxílio por 12 meses, de 01/12/2025 a 30/11/2026.", sugerida: "remover", decisao: null },
+      { id: "d3", unidadeId: "sorocaba", nome: "Patrícia Moura Galvão", matricula: "005103", beneficio: "Vale-refeição",
+        valorPlanilha: 84560, esperado: 71280, selo: ["alerta", "Valor diferente da regra"],
+        achado: "A regra de Sorocaba é R$ 712,80. Não há exceção cadastrada.", sugerida: "ajustar", decisao: null },
+      { id: "d4", unidadeId: "sorocaba", nome: "Everton Lacerda Maia", matricula: "005390", beneficio: "Vale-refeição",
+        valorPlanilha: 71280, esperado: null, selo: ["erro", "Fora da base de ativos"],
+        achado: "A matrícula não consta na base de ativos. Pode ser admissão ainda não registrada no Protheus.", sugerida: null, decisao: null },
+      { id: "d5", unidadeId: "mogi", nome: "Graziela Antunes Coutinho", matricula: "002944", beneficio: "Vale-transporte",
+        valorPlanilha: 26400, esperado: 0, selo: ["erro", "Desligado na lista"],
+        achado: "No Protheus, desligada em 03/12/2026.", sugerida: "remover", decisao: null },
+      { id: "d6", unidadeId: "mogi", nome: "Wellington Sampaio Rocha", matricula: "003077", beneficio: "Auxílio-moradia",
+        valorPlanilha: 120000, esperado: null, selo: ["alerta", "Sem regra nem exceção"],
+        achado: "Nenhuma exceção cadastrada para este colaborador. Verificar a carta-proposta.", sugerida: null, decisao: null }
+    ],
+    conferidasPorExcecao: [
+      { unidadeId: "sorocaba", nome: "Thiago Albuquerque Siqueira", matricula: "004120", beneficio: "Auxílio-moradia",
+        valor: 120000, nota: "Vigente até 31/05/2027 (carta-proposta)" },
+      { unidadeId: "mogi", nome: "Simone Vasconcelos Lima", matricula: "002651", beneficio: "Auxílio-moradia",
+        valor: 98000, nota: "Vigente até 31/03/2027 (carta-proposta)" }
+    ],
+    excecoes: [
+      { id: "e1", nome: "Thiago Albuquerque Siqueira", matricula: "004120", unidadeId: "sorocaba", beneficio: "Auxílio-moradia",
+        valor: 120000, inicio: "2026-06-01", fim: "2027-05-31", origem: "Carta_Thiago_Siqueira_2026.pdf" },
+      { id: "e2", nome: "Luana Ferraz Bittencourt", matricula: "003562", unidadeId: "sorocaba", beneficio: "Auxílio-moradia",
+        valor: 145000, inicio: "2025-12-01", fim: "2026-11-30", origem: "Carta_Luana_Bittencourt_2025.pdf", divergenciaId: "d2" },
+      { id: "e3", nome: "Simone Vasconcelos Lima", matricula: "002651", unidadeId: "mogi", beneficio: "Auxílio-moradia",
+        valor: 98000, inicio: "2026-04-01", fim: "2027-03-31", origem: "Carta_Simone_Lima_2026.pdf" },
+      { id: "e4", nome: "Ricardo Pimentel Teixeira", matricula: "001978", unidadeId: "minas", beneficio: "Auxílio-moradia",
+        valor: 110000, inicio: "2026-09-01", fim: "2027-08-31", origem: "Carta_Ricardo_Teixeira_2026.pdf" },
+      { id: "e5", nome: "Caio Henrique Barros", matricula: "003318", unidadeId: "mcr", beneficio: "Auxílio-moradia",
+        valor: 130000, inicio: "2026-02-01", fim: "2027-01-31", origem: "Carta_Caio_Barros_2026.pdf",
+        encerradaMotivo: "Encerrada automaticamente: desligado em 14/10/2026 (Protheus)." }
+    ],
+    fechamento: { api: false, planilha: false, boleto: false, pago: false, nota: false },
+    rescisoes: [
+      { id: "A", nome: "Marcelo Tavares Quintela", matricula: "002815", unidade: "Mogi Guaçu",
+        desligamento: "09/12/2026", recebida: "10/12",
+        situacao: "Os benefícios de dezembro foram creditados em 30/11, antes do desligamento.",
+        regra: "Mogi Guaçu: titular subsidiado pela empresa; só o dependente é descontado (regra ilustrativa).",
+        itens: [
+          { rotulo: "Vale-refeição", texto: "Dias após o desligamento: 22 de 31 (10 a 31/12).",
+            calculo: fmt(66220) + " × 22/31", valor: proporcional(66220, 22, 31),
+            fonte: "Histórico de recargas de Mogi Guaçu, novembro", confirmar: "dias corridos ou dias úteis" },
+          { rotulo: "Vale-transporte", texto: "Creditado para dezembro, mesma proporção de dias.",
+            calculo: fmt(26400) + " × 22/31", valor: proporcional(26400, 22, 31),
+            fonte: "Histórico de recargas de Mogi Guaçu, novembro" },
+          { rotulo: "Plano médico", texto: "1 dependente, " + fmt(38947) + " por mês, descontado em folha. O desligamento aconteceu antes do fechamento da folha, então o valor do dependente é descontado na rescisão.",
+            calculo: null, valor: 38947,
+            fonte: "Fatura do plano médico e odontológico, novembro", confirmar: "integral ou proporcional" },
+          { rotulo: "Odontológico", texto: "1 dependente.", calculo: null, valor: 4290,
+            fonte: "Fatura do plano médico e odontológico, novembro" }
+        ],
+        enviado: false },
+      { id: "B", nome: "Juliana Prates Oliveira", matricula: "004455", unidade: "Sorocaba",
+        desligamento: "22/12/2026", recebida: "22/12",
+        situacao: "A rescisão chegou depois do fechamento da conferência (20/12). A recarga de janeiro já está programada para 31/12.",
+        regra: "Sorocaba: titular subsidiado pela empresa; dependente descontado em folha (regra ilustrativa).",
+        itens: [
+          { rotulo: "Vale-refeição de janeiro", texto: "O valor programado é descontado na rescisão.",
+            calculo: "Valor integral da recarga programada", valor: 71280,
+            fonte: "Carga de janeiro/2027, recarga programada para 31/12" },
+          { rotulo: "Vale-refeição de dezembro", texto: "Dias após o desligamento: 9 de 31 (23 a 31/12).",
+            calculo: fmt(71280) + " × 9/31", valor: proporcional(71280, 9, 31),
+            fonte: "Histórico de recargas de Sorocaba, novembro" },
+          { rotulo: "Vale-transporte de dezembro", texto: "Creditado para dezembro, mesma proporção de dias.",
+            calculo: fmt(19800) + " × 9/31", valor: proporcional(19800, 9, 31),
+            fonte: "Histórico de recargas de Sorocaba, novembro" },
+          { rotulo: "Plano médico", texto: "Sem dependente no plano. Nada a descontar.", calculo: null, valor: 0,
+            fonte: "Fatura do plano médico e odontológico, novembro" }
+        ],
+        enviado: false }
+    ],
+    ui: { aba: "sorocaba", filtroUnidade: "todas", filtroSituacao: "todas", rescisao: "A", manter: {}, foco: null,
+           recente: null, pulsoAba: null, recenteAprov: null, recentePasso: null, animaDetalhe: false }
+  };
+
+  var PERGUNTAS = {
+    visaogeral: ["Quais indicadores a gestão acompanha hoje, e com que frequência?",
+                 "O painel deve ficar no Power BI do RH ou dentro da plataforma?"],
+    recebimento: ["As planilhas das unidades seguem um modelo único?",
+                  "A TI permite que uma aplicação leia uma caixa de e-mail compartilhada, para onde as unidades enviariam a planilha?"],
+    conferencia: ["O acesso de leitura ao banco do Protheus, que o RH já usa no painel de Power BI, pode ser liberado para a solução?",
+                  "A migração de ERP em andamento substitui o Protheus? Em que data?",
+                  "Existe um documento com as regras de benefício de cada unidade, e quantas convenções coletivas se aplicam?"],
+    excecoes: ["Quantos colaboradores têm exceção ou carta-proposta, e quem fará o cadastro inicial das exceções vigentes?"],
+    fechamento: ["O contrato com o iFood Benefícios inclui API para programar recargas?",
+                 "Quantos fornecedores de benefício existem além do iFood?"],
+    rescisoes: ["O histórico de recargas e as faturas dos planos chegam por portal, por e-mail ou por exportação?",
+                "O fluxo de rescisão cobre só benefícios, ou também cartão corporativo e ponto?"]
+  };
+
+  /* ---------- Leituras derivadas do estado ---------- */
+
+  function unidade(id) { return estado.unidades.filter(function (u) { return u.id === id; })[0]; }
+  function divergenciasDe(uid) { return estado.divergencias.filter(function (d) { return d.unidadeId === uid; }); }
+  function pendentes(uid) { return divergenciasDe(uid).filter(function (d) { return !d.decisao; }).length; }
+  function totalPendentes() { return somar(estado.unidades, function (u) { return pendentes(u.id); }); }
+  function unidadesRecebidas() { return estado.unidades.filter(function (u) { return u.recebidaEm !== null; }).length; }
+  function linhasLidas() {
+    return somar(estado.unidades.filter(function (u) { return u.leitura === "concluida"; }), function (u) { return u.linhas; });
+  }
+  function acoesPossiveis(d) {
+    var lista = ["remover"];
+    if (d.esperado !== null && d.esperado > 0 && d.esperado !== d.valorPlanilha) lista.push("ajustar");
+    lista.push("manter");
+    return lista;
+  }
+  function removidas(uid) {
+    return divergenciasDe(uid).filter(function (d) { return d.decisao && d.decisao.acao === "remover"; });
+  }
+  function linhasNaCarga(u) { return u.linhas - removidas(u.id).length; }
+  function valorDaCarga(u) {
+    var valor = u.valorBase;
+    divergenciasDe(u.id).forEach(function (d) {
+      if (!d.decisao) return;
+      if (d.decisao.acao === "remover") valor -= d.valorPlanilha;
+      if (d.decisao.acao === "ajustar") valor -= (d.valorPlanilha - d.esperado);
+    });
+    return valor;
+  }
+  function unidadesAprovadas() { return estado.unidades.filter(function (u) { return u.aprovada; }); }
+  function totalDaCarga() { return somar(unidadesAprovadas(), valorDaCarga); }
+
+  function situacaoDaExcecao(e) {
+    if (e.encerradaMotivo) return { tipo: "erro", texto: "Encerrada" };
+    if (e.fim < DATA_REFERENCIA) return { tipo: "alerta", texto: "Vencida" };
+    if (e.inicio > DATA_REFERENCIA) return { tipo: "neutro", texto: "A iniciar" };
+    return { tipo: "ok", texto: "Vigente" };
+  }
+  function totalDaRescisao(r) { return somar(r.itens, function (i) { return i.valor; }); }
+
+  /* ---------- Toast e modal ---------- */
+
+  var temporizadorToast = null;
+  function mostrarToast(texto) {
+    var el = document.getElementById("toast");
+    el.textContent = texto;
+    el.classList.add("visivel");
+    clearTimeout(temporizadorToast);
+    temporizadorToast = setTimeout(function () { el.classList.remove("visivel"); }, 4500);
+  }
+
+  var modalAberto = null;
+  var FOCAVEIS = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+
+  function abrirModal(cfg) {
+    fecharModal(false);
+    var abridor = document.activeElement;
+    var sobre = h("div", { class: "sobreposicao" + (cfg.lateral ? " lateral" : "") });
+    var caixa = h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-labelledby": "modal-titulo" });
+    var fechar = h("button", { type: "button", class: "btn secundario btn-fechar", "aria-label": "Fechar", onClick: function () { fecharModal(true); } });
+    fechar.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+    var rodape = h("div", { class: "modal-rodape" });
+    cfg.acoes.forEach(function (a) {
+      var props = { type: a.submit ? "submit" : "button", class: a.tipo === "principal" ? "btn principal-btn" : "btn secundario" };
+      if (a.submit) props.form = a.submit;
+      if (a.aoClicar) props.onClick = a.aoClicar;
+      rodape.append(h("button", props, a.rotulo));
+    });
+    caixa.append(
+      h("div", { class: "modal-cab" }, h("h2", { id: "modal-titulo" }, cfg.titulo), fechar),
+      h("div", { class: "modal-corpo" }, cfg.corpo),
+      rodape
+    );
+    sobre.append(caixa);
+    sobre.addEventListener("mousedown", function (ev) { if (ev.target === sobre) fecharModal(true); });
+    sobre.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") { ev.preventDefault(); fecharModal(true); return; }
+      if (ev.key !== "Tab") return;
+      var itens = Array.prototype.slice.call(caixa.querySelectorAll(FOCAVEIS));
+      if (!itens.length) return;
+      var primeiro = itens[0], ultimo = itens[itens.length - 1];
+      if (ev.shiftKey && document.activeElement === primeiro) { ev.preventDefault(); ultimo.focus(); }
+      else if (!ev.shiftKey && document.activeElement === ultimo) { ev.preventDefault(); primeiro.focus(); }
+    });
+    document.getElementById("camada").append(sobre);
+    document.getElementById("faixa-proto").setAttribute("inert", "");
+    document.getElementById("app").setAttribute("inert", "");
+    document.body.classList.add("travado");
+    modalAberto = { sobre: sobre, abridor: abridor };
+    requestAnimationFrame(function () { sobre.classList.add("aberto"); });
+    atualizarDicasRolagem(sobre);
+    var inicial = caixa.querySelector(".modal-corpo " + FOCAVEIS) || fechar;
+    inicial.focus();
+  }
+
+  function fecharModal(restaurarFoco) {
+    if (!modalAberto) return;
+    var atual = modalAberto;
+    modalAberto = null;
+    atual.sobre.remove();
+    document.getElementById("faixa-proto").removeAttribute("inert");
+    document.getElementById("app").removeAttribute("inert");
+    document.body.classList.remove("travado");
+    if (restaurarFoco && atual.abridor && document.contains(atual.abridor)) atual.abridor.focus();
+  }
+
+  /* ---------- Peças comuns de tela ---------- */
+
+  function notaPergunta(chave) {
+    if (!estado.perguntas) return null;
+    return h("div", { class: "nota-pergunta" },
+      h("span", { class: "rotulo-pergunta" }, "Pergunta para validar"),
+      h("ul", null, PERGUNTAS[chave].map(function (p) { return h("li", null, p); })));
+  }
+  function titulo(texto, acao) {
+    return h("div", { class: "cab-tela" }, h("h1", { tabindex: "-1", "data-foco": "titulo" }, texto), acao || null);
+  }
+  function linhaFonte() {
+    return h("p", { class: "fonte" }, Array.prototype.slice.call(arguments));
+  }
+  // Indicador com ícone, número (que conta até o valor ao entrar na tela) e, às vezes, um elemento vivo.
+  function indicador(valor, rotulo, o) {
+    o = o || {};
+    var numero = h("span", { class: "valor" }, valor);
+    if (o.conta) {
+      numero.setAttribute("data-conta", String(o.conta.alvo));
+      numero.setAttribute("data-tipo", o.conta.tipo);
+      if (o.conta.sufixo) numero.setAttribute("data-sufixo", o.conta.sufixo);
+    }
+    return h("div", { class: "indicador" + (o.classe ? " " + o.classe : "") },
+      h("div", { class: "indicador-topo" },
+        o.icone ? h("span", { class: "icone-q " + (o.tom || "marca") }, icone(o.icone)) : null,
+        o.vivo || null),
+      numero,
+      h("span", { class: "rotulo" }, rotulo),
+      (o.notas || []).map(function (n) { return h("span", { class: "nota" }, n); }),
+      o.extra || null);
+  }
+  function tabela(legenda, colunas, linhas) {
+    return h("div", null,
+      h("p", { class: "dica-rolagem" }, "Role a tabela para o lado para ver as ações."),
+      h("div", { class: "rolagem" },
+        h("table", null,
+          h("caption", { class: "so-leitor" }, legenda),
+          h("thead", null, h("tr", null, colunas.map(function (c) {
+            return h("th", { scope: "col", class: c.num ? "num" : null }, c.t);
+          }))),
+          h("tbody", null, linhas))));
+  }
+  function irPara(rota, abaConferencia) {
+    if (abaConferencia) estado.ui.aba = abaConferencia;
+    if (location.hash === "#" + rota) { estado.ui.foco = "titulo"; render(true); window.scrollTo(0, 0); } else location.hash = "#" + rota;
+  }
+  function textoDivergencias(n) {
+    if (n === 0) return "sem divergências pendentes";
+    return n + " " + plural(n, "divergência", "divergências");
+  }
+
+  /* ---------- Tela 1: Recebimento ---------- */
+
+  var MSG_MCR = "As colunas não seguem o modelo das outras unidades: falta a coluna de centro de custo. A leitura foi parada para revisão.";
+
+  function celulaSituacaoRecebimento(u) {
+    if (u.leitura === "carregando") {
+      return h("div", { class: "empilha", role: "status" },
+        h("span", { class: "esqueleto largo" }), h("span", { class: "esqueleto medio" }),
+        h("span", { class: "suave" }, "Lendo planilha"));
+    }
+    if (u.leitura === "erro") {
+      return h("div", { class: "empilha-8" },
+        h("div", null, selo("erro", "Leitura parada")),
+        h("p", null, MSG_MCR),
+        h("div", null, aConfirmar("modelo único de planilha")),
+        botao("Abrir para revisão", "secundario", function () { irPara("conferencia", "mcr"); }, { pequeno: true }));
+    }
+    if (u.leitura === "ausente") {
+      var enviada = u.cobranca !== null;
+      return h("div", { class: "empilha-8" },
+        h("div", null, enviada ? selo("alerta", "Cobrança enviada em " + u.cobranca) : selo("erro", "Não recebida")),
+        h("p", null, "Prazo encerrado em 15/12. Nenhum e-mail da unidade com planilha."),
+        enviada ? null : botao("Cobrar unidade", "secundario", function () { abrirCobranca(u); }, { pequeno: true, "data-foco": "cobrar" }));
+    }
+    if (u.aprovada) {
+      return h("div", { class: "empilha" },
+        selo("ok", "Conferência aprovada"),
+        u.nota ? h("p", { class: "suave" }, u.nota) : null);
+    }
+    return h("div", { class: "empilha" },
+      selo("alerta", "Em conferência · " + textoDivergencias(pendentes(u.id))));
+  }
+
+  function cartaoUnidade(u) {
+    var semPlanilha = u.leitura === "ausente";
+    var linhasTexto = semPlanilha ? u.linhas + " (pelo mês anterior)" : String(u.linhas);
+    var leitura;
+    if (u.leitura === "carregando") {
+      leitura = h("div", { class: "leitura andamento", role: "progressbar", "aria-label": "Leitura da planilha de " + u.nome }, h("i"));
+    } else if (u.leitura === "erro") {
+      leitura = h("div", { class: "leitura parada", role: "img", "aria-label": "Leitura parada" }, h("i"));
+    } else if (semPlanilha) {
+      leitura = h("div", { class: "leitura vazia", role: "img", "aria-label": "Sem leitura" }, h("i"));
+    } else {
+      leitura = h("div", { class: "leitura", role: "img", "aria-label": "Leitura concluída" }, h("i"));
+    }
+    return h("article", { class: "card-un", "data-unidade": u.id },
+      h("div", { class: "card-un-cab" }, h("h2", null, u.nome)),
+      leitura,
+      h("dl", { class: "card-meta" },
+        h("dt", null, "Linhas"), h("dd", null, linhasTexto),
+        h("dt", null, "Recebida em"), h("dd", null, u.recebidaEm || h("span", { class: "suave" }, "Sem registro")),
+        h("dt", null, "Arquivo"),
+        h("dd", { class: "mono" }, u.arquivo || h("span", { class: "suave", style: "font-family:var(--f-texto);font-size:13px" }, "Sem registro"))),
+      celulaSituacaoRecebimento(u));
+  }
+
+  function telaRecebimento() {
+    var recebidas = unidadesRecebidas(), todas = estado.unidades.length;
+    return h("div", null,
+      titulo("Recebimento das planilhas"),
+      h("div", { class: "bloco-fontes" },
+        linhaFonte("Fonte: e-mails das unidades com a planilha em anexo."),
+        linhaFonte(h("span", null, "Caixa de entrada compartilhada"), aConfirmar())),
+      notaPergunta("recebimento"),
+      h("div", { class: "indicadores" },
+        indicador(recebidas + " de " + todas, "Unidades com planilha recebida",
+          { icone: "predio", tom: "marca", conta: { alvo: recebidas, tipo: "int", sufixo: " de " + todas }, vivo: anel(recebidas / todas) }),
+        indicador(String(linhasLidas()), "Linhas lidas", { icone: "lista", tom: "agua", conta: { alvo: linhasLidas(), tipo: "int" } }),
+        indicador(String(totalPendentes()), "Divergências a decidir", { icone: "alerta", tom: "alerta", conta: { alvo: totalPendentes(), tipo: "int" } }),
+        indicador("20/12", "Prazo da conferência", { icone: "calendario", tom: "marca" })),
+      h("div", { class: "cartoes-un" }, estado.unidades.map(cartaoUnidade)));
+  }
+
+  function abrirCobranca(u) {
+    var corpo = [
+      h("dl", { class: "email-meta" },
+        h("dt", null, "Para"), h("dd", null, "RH da unidade " + u.nome),
+        h("dt", null, "Assunto"), h("dd", null, "Planilha de benefícios de janeiro/2027 pendente")),
+      h("div", { class: "email-corpo" },
+        h("p", null, "Prezados,"),
+        h("p", null, "Até o momento não recebemos a planilha de benefícios de janeiro/2027 da unidade " + u.nome + ". Solicitamos o envio dela para que a conferência, que fecha em 20/12, seja concluída dentro do prazo."),
+        h("p", null, "Atenciosamente,"),
+        h("p", null, "Recursos Humanos"))
+    ];
+    abrirModal({
+      titulo: "Prévia do e-mail de cobrança", corpo: corpo,
+      acoes: [
+        { rotulo: "Cancelar", tipo: "secundario", aoClicar: function () { fecharModal(true); } },
+        { rotulo: "Enviar", tipo: "principal", aoClicar: function () {
+            fecharModal(false);
+            u.cobranca = "16/12";
+            estado.ui.foco = "titulo";
+            render();
+            mostrarToast("E-mail de cobrança enviado (simulação)");
+        } }
+      ]
+    });
+  }
+
+  /* ---------- Tela 2: Conferência ---------- */
+
+  var ROTULO_ACAO = { remover: "Remover da carga", ajustar: "Ajustar ao valor da regra", manter: "Manter" };
+
+  function decidir(d, acao, motivo) {
+    d.decisao = { acao: acao, motivo: motivo || null };
+    estado.ui.recente = d.id;
+    estado.ui.pulsoAba = d.unidadeId;
+    delete estado.ui.manter[d.id];
+    estado.ui.foco = "desfazer-" + d.id;
+    render();
+  }
+
+  function textoResolvido(d) {
+    if (d.decisao.acao === "remover") return "Resolvido: removido da carga";
+    if (d.decisao.acao === "ajustar") return "Resolvido: ajustado para " + fmt(d.esperado);
+    return "Resolvido: mantido (" + d.decisao.motivo + ")";
+  }
+
+  function formManter(d) {
+    var m = estado.ui.manter[d.id];
+    var idCampo = "motivo-" + d.id;
+    var erro = h("p", { class: "erro-campo", id: "erro-" + idCampo }, "Escreva o motivo para manter.");
+    if (!m.erro) erro.hidden = true;
+    var campo = h("input", { type: "text", id: idCampo, value: m.texto, autocomplete: "off",
+      "data-foco": idCampo, "aria-describedby": "erro-" + idCampo, "aria-invalid": m.erro ? "true" : null });
+    campo.addEventListener("input", function () { m.texto = campo.value; });
+    return h("form", { class: "form-manter", novalidate: true, onSubmit: function (ev) {
+        ev.preventDefault();
+        var motivo = m.texto.trim();
+        if (!motivo) { m.erro = true; estado.ui.foco = idCampo; render(); return; }
+        decidir(d, "manter", motivo);
+      } },
+      h("label", { for: idCampo }, "Motivo para manter"),
+      campo, erro,
+      h("div", { class: "linha-botoes" },
+        h("button", { type: "submit", class: "btn principal-btn pequeno" }, "Confirmar"),
+        botao("Cancelar", "discreto", function () {
+          delete estado.ui.manter[d.id]; estado.ui.foco = "acao-" + d.id + "-manter"; render();
+        }, { pequeno: true })));
+  }
+
+  function celulaAcoes(d, aprovada) {
+    if (d.decisao) {
+      return h("div", { class: "acoes" },
+        h("p", { class: "resolvido-texto" }, iconeCheck(), h("span", null, textoResolvido(d))),
+        botao("Desfazer", "discreto", function () {
+          d.decisao = null; estado.ui.foco = "acao-" + d.id + "-" + (d.sugerida || "manter"); render();
+        }, { pequeno: true, disabled: aprovada, "data-foco": "desfazer-" + d.id,
+             title: aprovada ? "Reabra a conferência para alterar a decisão." : null }));
+    }
+    var todas = acoesPossiveis(d);
+    var ordem = d.sugerida ? [d.sugerida].concat(todas.filter(function (a) { return a !== d.sugerida; })) : todas;
+    var caixa = h("div", { class: "acoes" });
+    if (!d.sugerida) caixa.append(h("p", { class: "suave pequeno" }, "Sem sugestão automática."));
+    ordem.forEach(function (acao) {
+      caixa.append(botao(ROTULO_ACAO[acao], acao === d.sugerida ? "principal" : "secundario", function () {
+        if (acao === "manter") {
+          estado.ui.manter[d.id] = { texto: "", erro: false };
+          estado.ui.foco = "motivo-" + d.id;
+          render();
+        } else decidir(d, acao);
+      }, { pequeno: true, "data-foco": "acao-" + d.id + "-" + acao, disabled: aprovada }));
+    });
+    if (estado.ui.manter[d.id]) caixa.append(formManter(d));
+    return caixa;
+  }
+
+  function linhaDivergencia(d, aprovada) {
+    return h("tr", { class: (d.decisao ? "resolvida" : "") + (estado.ui.recente === d.id ? " recem" : ""), "data-divergencia": d.id },
+      h("td", { class: "col-nome" }, h("div", { class: "nome" }, d.nome), h("div", { class: "mono matricula" }, d.matricula)),
+      h("td", { class: "col-ben" }, d.beneficio),
+      h("td", { class: "num" }, fmt(d.valorPlanilha)),
+      h("td", { class: "num" }, d.esperado === null ? h("span", { class: "suave" }, "Sem referência") : fmt(d.esperado)),
+      h("td", { class: "col-larga" }, selo(d.selo[0], d.selo[1]), h("p", { class: "achado" }, d.achado)),
+      h("td", null, celulaAcoes(d, aprovada)));
+  }
+
+  function painelRegra(u) {
+    var conteudo;
+    if (u.regra) conteudo = h("ul", null, u.regra.map(function (r) { return h("li", null, r); }));
+    else if (u.regraTexto) conteudo = h("p", null, u.regraTexto);
+    else conteudo = h("p", { class: "suave" }, u.leitura === "erro"
+      ? "A regra da unidade aparece depois da revisão da planilha."
+      : "A regra da unidade aparece quando a planilha for lida.");
+    return h("aside", { class: "painel-regra", "aria-label": "Regra da unidade" }, h("h2", { class: "h-peq" }, "Regra da unidade (ilustrativa)"), conteudo);
+  }
+
+  function barraAprovacao(u) {
+    var n = pendentes(u.id);
+    if (u.aprovada) {
+      return h("div", { class: "barra-aprovacao" },
+        seloCheck("ok", "Conferência aprovada", estado.ui.recenteAprov === u.id),
+        botao("Reabrir conferência", "secundario", function () {
+          u.aprovada = false; estado.ui.foco = "aprovar-" + u.id; render();
+        }, { "data-foco": "reabrir-" + u.id }),
+        u.id === "maranhao" ? null : h("span", { class: "suave pequeno" }, "Reabra a conferência para alterar decisões."));
+    }
+    var dica = n > 0 ? "Decida " + (n === 1 ? "a divergência" : "as " + n + " divergências") + " para aprovar." : null;
+    return h("div", { class: "barra-aprovacao" },
+      botao("Aprovar conferência de " + u.nome, "principal", function () {
+        u.aprovada = true; estado.ui.recenteAprov = u.id; estado.ui.foco = "reabrir-" + u.id; render();
+      }, { disabled: n > 0, "data-foco": "aprovar-" + u.id, "aria-describedby": n > 0 ? "dica-aprovar" : null }),
+      dica ? h("span", { class: "suave", id: "dica-aprovar" }, dica) : null);
+  }
+
+  function blocoExcecoesConferidas(u) {
+    var minhas = estado.conferidasPorExcecao.filter(function (c) { return c.unidadeId === u.id; });
+    if (!minhas.length) return null;
+    var colunas = [{ t: "Colaborador" }, { t: "Unidade" }, { t: "Benefício" }, { t: "Valor", num: true }, { t: "Vigência" }];
+    var linhas = minhas.map(function (c) {
+      return h("tr", null,
+        h("td", null, h("div", { class: "nome" }, c.nome), h("div", { class: "mono matricula" }, c.matricula)),
+        h("td", null, u.nome), h("td", null, c.beneficio), h("td", { class: "num" }, fmt(c.valor)), h("td", null, c.nota));
+    });
+    return h("details", { class: "conferidas" },
+      h("summary", null, minhas.length + " " + plural(minhas.length, "linha conferida", "linhas conferidas") + " por exceção vigente"),
+      tabela("Linhas conferidas por exceção vigente", colunas, linhas));
+  }
+
+  function painelDaAba(u) {
+    var conteudo;
+    if (u.leitura === "carregando") {
+      var linhasEsqueleto = [];
+      for (var i = 0; i < 5; i++) {
+        linhasEsqueleto.push(h("tr", { "aria-hidden": "true" },
+          h("td", null, h("span", { class: "esqueleto largo" })),
+          h("td", null, h("span", { class: "esqueleto medio" })),
+          h("td", null, h("span", { class: "esqueleto curto" })),
+          h("td", null, h("span", { class: "esqueleto curto" })),
+          h("td", null, h("span", { class: "esqueleto largo" })),
+          h("td", null, h("span", { class: "esqueleto medio" }))));
+      }
+      conteudo = h("div", { class: "empilha-8", "aria-busy": "true" },
+        tabela("Divergências em leitura", COLUNAS_DIVERGENCIA, linhasEsqueleto),
+        h("p", { class: "suave", role: "status" }, "Lendo a planilha recebida em 15/12, 16:55."));
+    } else if (u.leitura === "erro") {
+      conteudo = h("div", { class: "estado erro-estado" },
+        h("p", { class: "titulo-estado" }, "Leitura parada"),
+        h("p", null, MSG_MCR),
+        h("p", null, aConfirmar("modelo único de planilha")));
+    } else if (u.leitura === "ausente") {
+      conteudo = h("div", { class: "estado" },
+        h("p", { class: "titulo-estado" }, "A planilha de " + u.nome + " ainda não foi recebida."),
+        h("p", { class: "suave" }, "A conferência desta unidade começa quando o e-mail com a planilha chegar."),
+        botao("Ir para Recebimento", "secundario", function () { irPara("recebimento"); }));
+    } else {
+      var divs = divergenciasDe(u.id);
+      if (!divs.length) {
+        conteudo = h("div", { class: "empilha-8" },
+          h("div", { class: "estado" },
+            h("p", { class: "titulo-estado" }, "Nenhuma divergência."),
+            h("p", null, "As " + u.linhas + " linhas batem com a base de ativos e com a regra da unidade.")),
+          barraAprovacao(u));
+      } else {
+        var excecoesDaUnidade = estado.conferidasPorExcecao.filter(function (c) { return c.unidadeId === u.id; }).length;
+        var demais = u.linhas - divs.length - excecoesDaUnidade;
+        conteudo = h("div", null,
+          tabela("Divergências de " + u.nome, COLUNAS_DIVERGENCIA, divs.map(function (d) { return linhaDivergencia(d, u.aprovada); })),
+          blocoExcecoesConferidas(u),
+          h("p", { class: "demais" }, "As demais linhas batem com a base de ativos e com a regra da unidade (" + demais + " em " + u.nome + ")."),
+          barraAprovacao(u));
+      }
+    }
+    return h("div", { class: "conf-grade" }, conteudo, painelRegra(u));
+  }
+
+  var COLUNAS_DIVERGENCIA = [{ t: "Colaborador" }, { t: "Benefício" }, { t: "Valor na planilha", num: true },
+    { t: "Esperado", num: true }, { t: "O que foi encontrado" }, { t: "Ação" }];
+
+  function telaConferencia() {
+    var ativa = unidade(estado.ui.aba);
+    var abas = estado.unidades.map(function (u) {
+      var temContagem = divergenciasDe(u.id).length > 0;
+      return h("button", { type: "button", role: "tab", class: "aba", id: "aba-" + u.id, "data-foco": "aba-" + u.id,
+        "aria-selected": u.id === ativa.id ? "true" : "false", "aria-controls": "painel-conf",
+        tabindex: u.id === ativa.id ? "0" : "-1",
+        onClick: function () { estado.ui.aba = u.id; render(); },
+        onKeydown: function (ev) {
+          var ordem = estado.unidades.map(function (x) { return x.id; });
+          var i = ordem.indexOf(u.id), novo = null;
+          if (ev.key === "ArrowRight") novo = ordem[(i + 1) % ordem.length];
+          if (ev.key === "ArrowLeft") novo = ordem[(i + ordem.length - 1) % ordem.length];
+          if (novo) { ev.preventDefault(); estado.ui.aba = novo; estado.ui.foco = "aba-" + novo; render(); }
+        } },
+        h("span", { class: "aba-nome" }, u.nome),
+        temContagem ? [" ", h("span", { class: "contagem" + (estado.ui.pulsoAba === u.id ? " pulsa" : "") }, "(" + pendentes(u.id) + ")")] : null);
+    });
+    return h("div", null,
+      titulo("Conferência"),
+      h("div", { class: "bloco-fontes" },
+        linhaFonte("Fonte: base de ativos do Protheus, extraída em 15/12/2026 às 07:00.", aConfirmar("forma de leitura do Protheus")),
+        linhaFonte("Regras: regra de benefícios de cada unidade e exceções cadastradas.", aConfirmar("documento de regras por unidade"))),
+      notaPergunta("conferencia"),
+      h("div", { class: "abas", role: "tablist", "aria-label": "Unidades" }, abas),
+      h("div", { role: "tabpanel", id: "painel-conf", "aria-labelledby": "aba-" + ativa.id }, painelDaAba(ativa)));
+  }
+
+  /* ---------- Tela 3: Exceções ---------- */
+
+  function campoSelect(id, rotulo, opcoes, valorAtual, aoMudar) {
+    var sel = h("select", { id: id, "data-foco": id, onChange: function (ev) { aoMudar(ev.target.value); } },
+      opcoes.map(function (o) { return h("option", { value: o[0], selected: o[0] === valorAtual }, o[1]); }));
+    return h("div", { class: "campo" }, h("label", { for: id }, rotulo), sel);
+  }
+
+  function celulaSituacaoExcecao(e) {
+    var s = situacaoDaExcecao(e);
+    var extra = null;
+    if (e.divergenciaId) {
+      var d = estado.divergencias.filter(function (x) { return x.id === e.divergenciaId; })[0];
+      var tratada = d && d.decisao && d.decisao.acao === "remover";
+      extra = h("div", { class: "empilha", style: "margin-top:8px" },
+        h("p", null, tratada ? "Removida da carga na Conferência." : "Ainda consta na planilha da unidade"),
+        botao("Ver na Conferência de Sorocaba", "discreto", function () { irPara("conferencia", "sorocaba"); }, { pequeno: true }));
+    }
+    if (e.encerradaMotivo) extra = h("p", { style: "margin-top:8px" }, e.encerradaMotivo);
+    return h("div", null, selo(s.tipo, s.texto), extra);
+  }
+
+  function telaExcecoes() {
+    var fu = estado.ui.filtroUnidade, fs = estado.ui.filtroSituacao;
+    var visiveis = estado.excecoes.filter(function (e) {
+      return (fu === "todas" || e.unidadeId === fu) && (fs === "todas" || situacaoDaExcecao(e).texto === fs);
+    });
+    var colunas = [{ t: "Colaborador" }, { t: "Unidade" }, { t: "Benefício" }, { t: "Valor mensal", num: true },
+      { t: "Vigência" }, { t: "Origem" }, { t: "Situação" }];
+    var corpo;
+    if (!visiveis.length) {
+      var ensina = fu === "maranhao";
+      corpo = h("div", { class: "estado" },
+        h("p", null, ensina
+          ? "Maranhão segue o benefício padrão da unidade e não tem carta-proposta. Nenhuma exceção cadastrada."
+          : "Nenhuma exceção com esses filtros."),
+        ensina ? null : botao("Limpar filtros", "secundario", function () {
+          estado.ui.filtroUnidade = "todas"; estado.ui.filtroSituacao = "todas"; estado.ui.foco = "titulo"; render();
+        }));
+    } else {
+      corpo = tabela("Exceções por colaborador", colunas, visiveis.map(function (e) {
+        return h("tr", { "data-excecao": e.id },
+          h("td", { class: "col-nome" }, h("div", { class: "nome" }, e.nome), h("div", { class: "mono matricula" }, e.matricula)),
+          h("td", { class: "col-un" }, unidade(e.unidadeId).nome),
+          h("td", { class: "col-ben" }, e.beneficio),
+          h("td", { class: "num" }, fmt(e.valor)),
+          h("td", { class: "num" }, isoParaBr(e.inicio) + " a " + isoParaBr(e.fim)),
+          h("td", null,
+            e.origem ? h("span", { class: "mono" }, e.origem) : h("span", { class: "suave" }, "Sem documento anexado"),
+            e.observacao ? h("p", { class: "suave pequeno" }, e.observacao) : null),
+          h("td", { class: "col-sit" }, celulaSituacaoExcecao(e)));
+      }));
+    }
+    var opUnidade = [["todas", "Todas"]].concat(estado.unidades.map(function (u) { return [u.id, u.nome]; }));
+    var opSituacao = [["todas", "Todas"], ["Vigente", "Vigente"], ["Vencida", "Vencida"], ["Encerrada", "Encerrada"], ["A iniciar", "A iniciar"]];
+    return h("div", null,
+      titulo("Exceções por colaborador", botao("Cadastrar exceção", "principal", abrirCadastro)),
+      h("div", { class: "bloco-fontes" },
+        linhaFonte("Fonte: carta-proposta salva na pasta da rede e exceções cadastradas depois da admissão.",
+          aConfirmar("quem faz o cadastro inicial das exceções vigentes")),
+        linhaFonte("A situação é calculada com a data de referência 15/12/2026.")),
+      notaPergunta("excecoes"),
+      h("div", { class: "filtros" },
+        campoSelect("filtro-unidade", "Unidade", opUnidade, fu, function (v) { estado.ui.filtroUnidade = v; estado.ui.foco = "filtro-unidade"; render(); }),
+        campoSelect("filtro-situacao", "Situação", opSituacao, fs, function (v) { estado.ui.filtroSituacao = v; estado.ui.foco = "filtro-situacao"; render(); })),
+      corpo);
+  }
+
+  function lerValor(texto) {
+    var t = texto.replace(/R\$/g, "").replace(/\s/g, "");
+    if (t.indexOf(",") >= 0) t = t.replace(/\./g, "").replace(",", ".");
+    var n = Number(t);
+    return isFinite(n) && t !== "" ? Math.round(n * 100) : NaN;
+  }
+
+  function abrirCadastro() {
+    var refs = {};
+    function campo(id, rotulo, controle) {
+      controle.id = id;
+      controle.name = id.replace("f-", "");
+      controle.setAttribute("aria-describedby", "erro-" + id);
+      var erro = h("p", { class: "erro-campo", id: "erro-" + id, hidden: true });
+      refs[id] = { controle: controle, erro: erro };
+      return h("div", { class: "campo" }, h("label", { for: id }, rotulo), controle, erro);
+    }
+    function erroEm(id, msg) {
+      var r = refs[id];
+      if (msg) { r.erro.textContent = msg; r.erro.hidden = false; r.controle.setAttribute("aria-invalid", "true"); }
+      else { r.erro.textContent = ""; r.erro.hidden = true; r.controle.removeAttribute("aria-invalid"); }
+    }
+    var opUn = [h("option", { value: "" }, "Selecione a unidade")].concat(
+      estado.unidades.map(function (u) { return h("option", { value: u.id }, u.nome); }));
+    var opBen = [h("option", { value: "" }, "Selecione o benefício")].concat(
+      ["Auxílio-moradia", "Vale-refeição", "Vale-transporte", "Outro"].map(function (b) { return h("option", { value: b }, b); }));
+
+    var form = h("form", { id: "form-excecao", novalidate: true, onSubmit: function (ev) {
+      ev.preventDefault();
+      var nome = refs["f-nome"].controle.value.trim();
+      var matricula = refs["f-matricula"].controle.value.trim();
+      var unidadeId = refs["f-unidade"].controle.value;
+      var beneficio = refs["f-beneficio"].controle.value;
+      var valor = lerValor(refs["f-valor"].controle.value);
+      var inicio = refs["f-inicio"].controle.value;
+      var fim = refs["f-fim"].controle.value;
+      var arquivo = refs["f-arquivo"].controle.files[0] || null;
+      var obs = refs["f-obs"].controle.value.trim();
+
+      var erros = [];
+      function checar(id, msg) { erroEm(id, msg); if (msg) erros.push(id); }
+      checar("f-nome", nome ? "" : "Informe o nome do colaborador.");
+      checar("f-matricula", matricula ? "" : "Informe a matrícula.");
+      checar("f-unidade", unidadeId ? "" : "Selecione a unidade.");
+      checar("f-beneficio", beneficio ? "" : "Selecione o benefício.");
+      var msgValor = "";
+      if (!refs["f-valor"].controle.value.trim()) msgValor = "Informe o valor mensal.";
+      else if (isNaN(valor) || valor <= 0) msgValor = "O valor precisa ser maior que zero.";
+      checar("f-valor", msgValor);
+      checar("f-inicio", inicio ? "" : "Informe a data de início.");
+      var msgFim = "";
+      if (!fim) msgFim = "Informe a data de fim.";
+      else if (inicio && fim <= inicio) msgFim = "A data de fim precisa ser posterior à de início.";
+      checar("f-fim", msgFim);
+      checar("f-arquivo", !arquivo || /\.(pdf|docx)$/i.test(arquivo.name) ? "" : "Envie um arquivo PDF ou DOCX.");
+      if (erros.length) { refs[erros[0]].controle.focus(); return; }
+
+      var nova = { id: "e" + (estado.excecoes.length + 1), nome: nome, matricula: matricula, unidadeId: unidadeId,
+        beneficio: beneficio, valor: valor, inicio: inicio, fim: fim,
+        origem: arquivo ? arquivo.name : null, observacao: obs || null };
+      estado.excecoes.push(nova);
+      estado.ui.filtroUnidade = "todas";
+      estado.ui.filtroSituacao = "todas";
+      fecharModal(false);
+      estado.ui.foco = "titulo";
+      render();
+      mostrarToast("Exceção cadastrada (simulação)");
+    } },
+      campo("f-nome", "Colaborador", h("input", { type: "text", autocomplete: "off" })),
+      campo("f-matricula", "Matrícula", h("input", { type: "text", autocomplete: "off", class: "mono" })),
+      campo("f-unidade", "Unidade", h("select", null, opUn)),
+      campo("f-beneficio", "Benefício", h("select", null, opBen)),
+      campo("f-valor", "Valor mensal (R$)", h("input", { type: "text", inputmode: "decimal", autocomplete: "off" })),
+      h("div", { class: "linha-2" },
+        campo("f-inicio", "Início", h("input", { type: "date" })),
+        campo("f-fim", "Fim", h("input", { type: "date" }))),
+      campo("f-arquivo", "Carta-proposta ou documento de origem (PDF ou DOCX, opcional)", h("input", { type: "file", accept: ".pdf,.docx" })),
+      campo("f-obs", "Observação (opcional)", h("textarea", { rows: "3" })));
+
+    abrirModal({
+      titulo: "Cadastrar exceção", lateral: true, corpo: form,
+      acoes: [
+        { rotulo: "Cancelar", tipo: "secundario", aoClicar: function () { fecharModal(true); } },
+        { rotulo: "Salvar exceção", tipo: "principal", submit: "form-excecao" }
+      ]
+    });
+  }
+
+  /* ---------- Tela 4: Fechamento ---------- */
+
+  var AMOSTRA_CSV = {
+    sorocaba: [["***.482.917-**", "Helena Cristina Moraes", "Vale-refeição", "712,80"],
+               ["***.317.205-**", "Otávio Bernardes Leite", "Vale-refeição", "712,80"],
+               ["***.640.128-**", "Marina Soares Pacheco", "Vale-transporte", "198,00"],
+               ["***.875.439-**", "Fábio Henrique Dantas", "Vale-refeição", "712,80"],
+               ["***.129.774-**", "Camila Ribeiro Azevedo", "Vale-transporte", "176,00"],
+               ["***.503.862-**", "Sérgio Matos Cordeiro", "Vale-refeição", "712,80"]],
+    mogi: [["***.264.581-**", "Aline Ferreira Duarte", "Vale-refeição", "662,20"],
+           ["***.718.093-**", "Gilberto Nascimento Paz", "Vale-transporte", "264,00"],
+           ["***.395.647-**", "Beatriz Cardoso Lemos", "Vale-refeição", "662,20"],
+           ["***.852.316-**", "Renato Vilela Moura", "Vale-refeição", "662,20"],
+           ["***.046.928-**", "Tatiane Gomes Brandão", "Vale-transporte", "231,00"],
+           ["***.581.470-**", "Eduardo Pires Falcão", "Vale-refeição", "662,20"]],
+    maranhao: [["***.937.254-**", "Raimunda Costa Furtado", "Vale-refeição", "594,00"],
+               ["***.412.869-**", "Josué Almeida Sales", "Vale-refeição", "594,00"],
+               ["***.068.531-**", "Neuza Carvalho Pinto", "Vale-transporte", "152,00"],
+               ["***.725.390-**", "Márcio Barbosa Lobato", "Vale-refeição", "594,00"],
+               ["***.294.716-**", "Kelly Cristina Mendonça", "Vale-transporte", "168,00"],
+               ["***.659.083-**", "Heitor Silva Frazão", "Vale-refeição", "594,00"]]
+  };
+
+  function baixarAmostraCsv() {
+    var linhas = [];
+    unidadesAprovadas().forEach(function (u) {
+      (AMOSTRA_CSV[u.id] || []).forEach(function (l) { linhas.push([l[0], l[1], u.nome, l[2], l[3]].join(";")); });
+    });
+    var conteudo = ["CPF;Nome;Unidade;Benefício;Valor"]
+      .concat(linhas.slice(0, 10)).join("\r\n") + "\r\n";
+    var blob = new Blob(["﻿" + conteudo], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = h("a", { href: url, download: "carga-ifood-janeiro-2027-amostra-ficticia.csv" });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function abrirEmailBoleto() {
+    var total = fmt(totalDaCarga());
+    var corpo = [
+      h("dl", { class: "email-meta" },
+        h("dt", null, "Para"), h("dd", null, "Financeiro"),
+        h("dt", null, "Assunto"), h("dd", null, "Boleto iFood Benefícios: carga de janeiro/2027"),
+        h("dt", null, "Anexo"), h("dd", { class: "mono" }, "boleto_ifood_janeiro_2027.pdf")),
+      h("div", { class: "email-corpo" },
+        h("p", null, "Prezados,"),
+        h("p", null, "O iFood Benefícios liberou o boleto da carga de janeiro/2027, no valor total de " + total + ", com vencimento em 28/12/2026. O crédito aos colaboradores está previsto para 31/12/2026."),
+        h("p", null, "O boleto segue em anexo."),
+        h("p", null, "Atenciosamente,"),
+        h("p", null, "Recursos Humanos"))
+    ];
+    abrirModal({
+      titulo: "Prévia do e-mail ao Financeiro", corpo: corpo,
+      acoes: [
+        { rotulo: "Cancelar", tipo: "secundario", aoClicar: function () { fecharModal(true); } },
+        { rotulo: "Enviar", tipo: "principal", aoClicar: function () {
+            fecharModal(false);
+            estado.fechamento.boleto = true;
+            estado.ui.recentePasso = 2;
+            estado.ui.foco = "passo-pago";
+            render();
+            mostrarToast("E-mail ao Financeiro enviado (simulação)");
+        } }
+      ]
+    });
+  }
+
+  function passo(numero, rotulo, situacao, aviso, corpo) {
+    var seloEstado = situacao === "feito" ? selo("ok", "Concluído")
+      : situacao === "bloqueado" ? selo("neutro", "Bloqueado") : selo("alerta", "Liberado");
+    var recem = situacao === "feito" && estado.ui.recentePasso === numero;
+    return h("li", { class: "passo " + situacao + (recem ? " recem" : "") },
+      h("span", { class: "passo-num", "aria-hidden": "true" }, situacao === "feito" ? iconeCheck() : String(numero)),
+      h("div", { class: "passo-cartao" },
+        h("div", { class: "passo-cab" }, h("h3", null, rotulo), seloEstado),
+        h("div", { class: "passo-corpo" }, corpo,
+          situacao === "bloqueado" && aviso ? h("p", { class: "suave pequeno" }, aviso) : null)));
+  }
+
+  function telaFechamento() {
+    var f = estado.fechamento;
+    var aprovadas = unidadesAprovadas();
+    var semAprovada = aprovadas.length === 0;
+
+    var linhasTabela = estado.unidades.map(function (u) {
+      var semPlanilha = u.leitura === "ausente";
+      var conferencia = u.aprovada ? selo("ok", "Conferência aprovada")
+        : semPlanilha ? selo("erro", "Não recebida") : selo("alerta", "Conferência pendente");
+      return h("tr", { "data-unidade": u.id },
+        h("td", { class: "nome col-un" }, u.nome),
+        h("td", { class: "num", "data-campo": "linhas" }, semPlanilha ? "Sem planilha" : String(linhasNaCarga(u))),
+        h("td", { class: "num", "data-campo": "valor" }, semPlanilha ? "Sem planilha" : fmt(valorDaCarga(u))),
+        h("td", null, conferencia));
+    });
+
+    var blocoCarga;
+    if (semAprovada) {
+      blocoCarga = h("div", { class: "aviso" },
+        h("p", null, "Fechamento bloqueado: nenhuma unidade tem a conferência aprovada. A carga só reúne unidades aprovadas."),
+        h("p", { style: "margin-top:8px" }, botao("Ir para Conferência", "secundario", function () { irPara("conferencia"); })));
+    } else {
+      var entram = aprovadas.map(function (u) {
+        return h("tr", null, h("td", { class: "nome col-un" }, u.nome), h("td", { class: "num" }, fmt(valorDaCarga(u))));
+      });
+      entram.push(h("tr", { class: "total-linha" }, h("td", null, "Total da carga"), h("td", { class: "num", id: "total-carga" }, fmt(totalDaCarga()))));
+      blocoCarga = tabela("Unidades que entram nesta carga", [{ t: "Unidade" }, { t: "Valor da carga", num: true }], entram);
+    }
+    var fora = estado.unidades.filter(function (u) { return !u.aprovada; });
+    var blocoFora = fora.length ? h("p", { class: "linha-fora" },
+      "Fora desta carga até a conferência ser aprovada: " + fora.map(function (u) { return u.nome; }).join(", ") + ".") : null;
+
+    var p1 = f.api || f.planilha, p2 = f.boleto, p3 = f.pago, p4 = f.nota;
+    function sit(feito, liberado) { return feito ? "feito" : (!semAprovada && liberado ? "atual" : "bloqueado"); }
+    var s1 = sit(p1, true), s2 = sit(p2, p1), s3 = sit(p3, p2), s4 = sit(p4, p3);
+    var travado1 = semAprovada;
+
+    var passo1 = h("div", { class: "opcoes" },
+      h("div", { class: "opcao" },
+        h("h4", null, "Programar recarga pelo iFood (API)"),
+        h("div", null, aConfirmar("API do iFood Benefícios")),
+        botao("Simular programação", "secundario", function () { f.api = true; estado.ui.recentePasso = 1; estado.ui.foco = "passo-boleto"; render(); },
+          { disabled: travado1, "data-foco": "passo-api" }),
+        f.api ? h("p", { class: "resultado" }, "Recarga programada para 31/12/2026 (simulação)") : null),
+      h("div", { class: "opcao" },
+        h("h4", null, "Baixar planilha de carga"),
+        h("p", null, "Arquivo no modelo padrão do iFood, para envio pelo portal."),
+        h("div", null, aConfirmar("layout do modelo do iFood")),
+        botao("Baixar amostra da planilha", "secundario", function () {
+            baixarAmostraCsv(); f.planilha = true; estado.ui.recentePasso = 1; estado.ui.foco = "passo-boleto"; render();
+          }, { disabled: travado1, "data-foco": "passo-planilha" }),
+        f.planilha ? h("p", { class: "resultado" }, "Amostra baixada: carga-ifood-janeiro-2027-amostra-ficticia.csv") : null));
+
+    var passo2 = [
+      h("p", null, "O iFood libera o boleto antes do crédito (pagamento antecipado)."),
+      botao("Ver e-mail", "secundario", abrirEmailBoleto, { disabled: s2 === "bloqueado", "data-foco": "passo-boleto" }),
+      f.boleto ? h("p", { class: "resultado" }, "E-mail com o boleto enviado ao Financeiro (simulação).") : null
+    ];
+    var p3Bloqueado = s3 === "bloqueado";
+    var passo3 = [
+      p3Bloqueado ? null : h("div", null, f.pago ? selo("ok", "Pago") : selo("alerta", "Aguardando pagamento")),
+      h("p", null, "Hoje a confirmação é feita no portal do iFood, porque o Financeiro não retorna."),
+      h("div", null, aConfirmar("leitura automática do status")),
+      botao("Simular confirmação do pagamento", "secundario", function () { f.pago = true; estado.ui.recentePasso = 3; estado.ui.foco = "passo-nota"; render(); },
+        { disabled: s3 === "bloqueado", "data-foco": "passo-pago" }),
+      f.pago ? h("p", { class: "resultado" }, "Pago em 23/12/2026. Crédito disponível aos colaboradores em 31/12/2026.") : null
+    ];
+    var passo4 = [
+      h("p", null, "O iFood libera a nota fiscal depois do pagamento."),
+      botao("Encaminhar ao Fiscal", "secundario", function () { f.nota = true; estado.ui.recentePasso = 4; estado.ui.foco = "passo-nota"; render(); },
+        { disabled: s4 === "bloqueado", "data-foco": "passo-nota" }),
+      f.nota ? h("p", { class: "resultado" }, "Nota fiscal encaminhada para baixa (simulação).") : null
+    ];
+
+    return h("div", null,
+      titulo("Fechamento do ciclo"),
+      linhaFonte("Fonte: conferência de cada unidade e planilhas recebidas."),
+      notaPergunta("fechamento"),
+      h("div", { class: "secao" },
+        h("div", { class: "cab-tela" }, h("h2", null, "Carga por unidade"), selo("neutro", "valores ilustrativos")),
+        tabela("Carga por unidade", [{ t: "Unidade" }, { t: "Linhas na carga", num: true }, { t: "Valor da carga", num: true }, { t: "Conferência" }], linhasTabela),
+        h("p", { class: "nota" }, "Minas Gerais e MCR (Natal) aparecem pelo valor do mês anterior até a leitura da planilha terminar.")),
+      h("div", { class: "secao" },
+        h("h2", null, "Entram nesta carga"), blocoCarga, blocoFora),
+      h("div", { class: "secao" },
+        h("h2", null, "Passos do fechamento"),
+        h("ol", { class: "passos" },
+          passo(1, "Gerar a carga", s1, "Aprove ao menos uma unidade na Conferência.", passo1),
+          passo(2, "Enviar o boleto ao Financeiro", s2, "Libera depois de gerar a carga.", passo2),
+          passo(3, "Acompanhar o pagamento", s3, "Libera depois de enviar o boleto ao Financeiro.", passo3),
+          passo(4, "Encaminhar a nota fiscal ao Fiscal", s4, "Libera depois de acompanhar o pagamento.", passo4))));
+  }
+
+  /* ---------- Tela 5: Rescisões ---------- */
+
+  function abrirApontamento(r) {
+    var linhas = r.itens.map(function (i) { return h("tr", null, h("td", null, i.rotulo), h("td", { class: "num" }, fmt(i.valor))); });
+    linhas.push(h("tr", { class: "total-linha" }, h("td", null, "Total a descontar"), h("td", { class: "num" }, fmt(totalDaRescisao(r)))));
+    var corpo = [
+      h("dl", { class: "email-meta" },
+        h("dt", null, "Para"), h("dd", null, "Responsável pelo cálculo da rescisão"),
+        h("dt", null, "Assunto"), h("dd", null, "Apontamento de benefícios na rescisão de " + r.nome)),
+      h("div", { class: "email-corpo" },
+        h("p", null, "Prezados,"),
+        h("p", null, "Seguem os descontos de benefícios para a rescisão de " + r.nome + ", matrícula " + r.matricula + ", da unidade " + r.unidade + ", com desligamento em " + r.desligamento + "."),
+        tabela("Descontos de benefícios", [{ t: "Benefício" }, { t: "Desconto", num: true }], linhas),
+        h("p", null, "Atenciosamente,"),
+        h("p", null, "Recursos Humanos"))
+    ];
+    abrirModal({
+      titulo: "Prévia do apontamento", corpo: corpo,
+      acoes: [
+        { rotulo: "Cancelar", tipo: "secundario", aoClicar: function () { fecharModal(true); } },
+        { rotulo: "Enviar", tipo: "principal", aoClicar: function () {
+            fecharModal(false);
+            r.enviado = true;
+            estado.ui.foco = "titulo";
+            render();
+            mostrarToast("Apontamento enviado (simulação)");
+        } }
+      ]
+    });
+  }
+
+  function detalheRescisao(r) {
+    var linhas = r.itens.map(function (i) {
+      return h("tr", null,
+        h("td", { class: "nome col-ben" }, i.rotulo),
+        h("td", { class: "col-larga" },
+          h("div", { class: "empilha-8" },
+            h("p", null, i.texto),
+            i.calculo ? h("p", { class: "calc mono" }, i.calculo) : null,
+            i.confirmar ? h("div", null, aConfirmar(i.confirmar)) : null)),
+        h("td", { class: "num" }, fmt(i.valor)),
+        h("td", { class: "col-larga suave" }, "Fonte: " + i.fonte));
+    });
+    linhas.push(h("tr", { class: "total-linha" },
+      h("td", { colspan: "2" }, "Total a descontar"),
+      h("td", { class: "num", id: "total-rescisao", "data-conta": String(totalDaRescisao(r)), "data-tipo": "moeda" }, fmt(totalDaRescisao(r))),
+      h("td", null, "")));
+    return h("section", { class: "detalhe-resc", "aria-label": "Cálculo da rescisão de " + r.nome },
+      h("div", null,
+        h("h2", null, r.nome),
+        h("p", { class: "suave" }, "Matrícula ", h("span", { class: "mono" }, r.matricula),
+          ", " + r.unidade + ", desligamento em " + r.desligamento + ", recebida da unidade em " + r.recebida + ".")),
+      h("p", null, r.situacao),
+      tabela("Cálculo do desconto de benefícios", [{ t: "Benefício" }, { t: "Como foi calculado" }, { t: "Desconto", num: true }, { t: "Fonte" }], linhas),
+      h("p", { class: "suave" }, r.regra),
+      r.enviado
+        ? h("p", null, selo("ok", "Apontamento enviado (simulação)"))
+        : botao("Enviar apontamento", "principal", function () { abrirApontamento(r); }, { "data-foco": "enviar-apontamento" }));
+  }
+
+  function telaRescisoes() {
+    var selecionada = estado.rescisoes.filter(function (r) { return r.id === estado.ui.rescisao; })[0];
+    var lista = estado.rescisoes.map(function (r) {
+      return h("button", { type: "button", class: "item-resc", "aria-current": r.id === selecionada.id ? "true" : null,
+        "data-foco": "resc-" + r.id,
+        onClick: function () { estado.ui.rescisao = r.id; estado.ui.animaDetalhe = true; estado.ui.foco = "resc-" + r.id; render(); } },
+        h("div", { class: "nome" }, r.nome),
+        h("div", { class: "suave pequeno" }, r.unidade + ", desligamento em " + r.desligamento),
+        h("div", null, r.enviado ? selo("ok", "Apontamento enviado (simulação)") : selo("alerta", "Apontamento pendente")));
+    });
+    function cartao(rotulo, ativo) {
+      return h("div", { class: "cartao " + (ativo ? "ativo" : "esmaecido") },
+        h("h2", { class: "h-peq" }, rotulo),
+        ativo ? h("p", { class: "suave pequeno" }, "Esta tela") : aConfirmar("entra no escopo?"));
+    }
+    return h("div", null,
+      titulo("Desconto de benefícios na rescisão"),
+      linhaFonte("A unidade envia a rescisão por e-mail, e o apontamento de benefícios volta para quem calcula a rescisão."),
+      notaPergunta("rescisoes"),
+      h("div", { class: "cartoes" }, cartao("Benefícios", true), cartao("Cartão corporativo", false), cartao("Ponto", false)),
+      h("div", { class: "bloco-fontes" },
+        linhaFonte("Fonte: histórico de recargas da unidade (pasta mensal).", aConfirmar("formato e origem")),
+        linhaFonte("Fonte: fatura do plano médico e odontológico.", aConfirmar("formato e origem"))),
+      h("div", { class: "resc-grade" },
+        h("div", null, h("h2", { style: "margin-bottom:12px" }, "Rescisões recebidas"), h("div", { class: "lista-resc" }, lista)),
+        detalheRescisao(selecionada)));
+  }
+
+  /* ---------- Visão geral (perfil Gestão de RH) ---------- */
+
+  function valorEvitado() {
+    return somar(estado.divergencias.filter(function (d) { return d.decisao; }), function (d) {
+      if (d.decisao.acao === "remover") return d.valorPlanilha;
+      if (d.decisao.acao === "ajustar") return d.valorPlanilha - d.esperado;
+      return 0;
+    });
+  }
+  function unidadesComValor() { return estado.unidades.filter(function (u) { return u.valorBase !== null; }); }
+  function custoDoCiclo() { return somar(unidadesComValor(), valorDaCarga); }
+  function totalDasRescisoes() { return somar(estado.rescisoes, totalDaRescisao); }
+
+  var PASSO_EIXO = 5000000; // R$ 50 mil, em centavos
+
+  function graficoCusto() {
+    var com = unidadesComValor().map(function (u) { return { u: u, v: valorDaCarga(u) }; })
+      .sort(function (a, b) { return b.v - a.v; });
+    var sem = estado.unidades.filter(function (u) { return u.valorBase === null; });
+    var maior = Math.max.apply(null, com.map(function (d) { return d.v; }));
+    var passos = Math.max(1, Math.ceil(maior / PASSO_EIXO));
+    var teto = passos * PASSO_EIXO;
+    var area = h("div", { class: "grafico-area" });
+    for (var i = 0; i <= passos; i++) {
+      var f = (i / passos).toFixed(4);
+      var reais = (teto * i / passos) / 100;
+      area.append(h("span", { class: "grade-v", "aria-hidden": "true", style: "--f:" + f }));
+      area.append(h("span", { class: "eixo-rotulo" + (i > 0 && i < passos ? " eixo-meio" : ""), "aria-hidden": "true", style: "--f:" + f },
+        i === 0 ? "R$ 0" : "R$ " + (reais / 1000).toLocaleString("pt-BR") + " mil"));
+    }
+    com.forEach(function (d, i) {
+      var texto = d.u.nome + ": " + fmt(d.v) + ", " + linhasNaCarga(d.u) + " linhas na carga";
+      area.append(h("div", { class: "barra-linha" + (d.v / teto > 0.4 ? " dica-esq" : ""), tabindex: "0", role: "group", "aria-label": texto,
+          "aria-describedby": "dica-" + d.u.id, "data-unidade": d.u.id, style: "--k:" + (d.v / teto).toFixed(4) + ";--i:" + i },
+        h("span", { class: "barra-rotulo" }, d.u.nome),
+        h("div", { class: "barra-pista" }, h("span", { class: "barra" }), h("span", { class: "barra-valor" }, fmt(d.v))),
+        h("span", { class: "dica-grafico", role: "tooltip", id: "dica-" + d.u.id }, texto)));
+    });
+    sem.forEach(function (u) {
+      area.append(h("div", { class: "barra-linha sem-barra", "data-unidade": u.id },
+        h("span", { class: "barra-rotulo" }, u.nome),
+        h("div", { class: "barra-pista" }, h("span", { class: "barra-valor" }, "Sem planilha"))));
+    });
+    return area;
+  }
+
+  function tabelaCusto() {
+    var linhas = unidadesComValor().map(function (u) { return { nome: u.nome, v: valorDaCarga(u) }; })
+      .sort(function (a, b) { return b.v - a.v; })
+      .map(function (d) { return h("tr", null, h("td", { class: "nome col-un" }, d.nome), h("td", { class: "num" }, fmt(d.v))); });
+    estado.unidades.filter(function (u) { return u.valorBase === null; }).forEach(function (u) {
+      linhas.push(h("tr", null, h("td", { class: "nome col-un" }, u.nome), h("td", { class: "num" }, "Sem planilha")));
+    });
+    return tabela("Custo da carga por unidade", [{ t: "Unidade" }, { t: "Valor da carga", num: true }], linhas);
+  }
+
+  function telaVisaoGeral() {
+    var evitado = valorEvitado();
+    var recebidas = unidadesRecebidas(), todas = estado.unidades.length;
+    var totalDiv = estado.divergencias.length, decididas = totalDiv - totalPendentes();
+    return h("div", null,
+      titulo("Visão geral do ciclo", selo("neutro", "valores ilustrativos")),
+      linhaFonte("Fonte: planilhas recebidas, conferência e rescisões deste ciclo."),
+      notaPergunta("visaogeral"),
+      h("div", { class: "indicadores vg" },
+        indicador(fmt(custoDoCiclo()), "Custo do ciclo", { classe: "larg-2", icone: "banknote", tom: "marca",
+          conta: { alvo: custoDoCiclo(), tipo: "moeda" }, notas: ["Soma da carga das unidades com planilha recebida.", "Minas Gerais e MCR (Natal) entram pelo valor do mês anterior até a leitura da planilha terminar."] }),
+        indicador(fmt(evitado), "Valor evitado na conferência", { classe: "larg-2", icone: "escudo", tom: "agua",
+          conta: { alvo: evitado, tipo: "moeda" },
+          notas: ["Valor que deixaria de ser pago indevidamente, com base nas decisões da conferência."]
+            .concat(evitado === 0 ? ["Aparece conforme a conferência remove ou ajusta linhas."] : []) }),
+        indicador(recebidas + " de " + todas, "Unidades com planilha no prazo", { classe: "larg-2", icone: "predio", tom: "agua",
+          conta: { alvo: recebidas, tipo: "int", sufixo: " de " + todas }, vivo: anel(recebidas / todas) }),
+        indicador(String(estado.rescisoes.length), "Rescisões do ciclo", { classe: "larg-3", icone: "usuarioMenos", tom: "marca",
+          conta: { alvo: estado.rescisoes.length, tipo: "int" }, notas: [fmt(totalDasRescisoes()) + " apurados para desconto"] }),
+        indicador(String(totalPendentes()), "Divergências a decidir", { classe: "larg-3", icone: "alerta", tom: "alerta",
+          conta: { alvo: totalPendentes(), tipo: "int" },
+          extra: h("div", null,
+            h("div", { class: "mini-barra", "aria-hidden": "true", style: "--f:" + (totalDiv ? decididas / totalDiv : 0).toFixed(4) }, h("i")),
+            h("span", { class: "nota" }, decididas + " de " + totalDiv + " decididas")) })),
+      h("section", { class: "grafico secao", "aria-label": "Custo da carga por unidade" },
+        h("div", { class: "grafico-cab" },
+          h("h2", null, "Custo da carga por unidade"),
+          botao(estado.graficoTabela ? "Ver como gráfico" : "Ver como tabela", "secundario", function () {
+            estado.graficoTabela = !estado.graficoTabela; estado.ui.foco = "alterna-grafico"; render();
+          }, { pequeno: true, "data-foco": "alterna-grafico" })),
+        estado.graficoTabela ? tabelaCusto() : graficoCusto(),
+        h("p", { class: "nota" }, "Minas Gerais e MCR (Natal): valor do mês anterior, até a leitura da planilha terminar.")));
+  }
+
+  /* ---------- Roteamento, sessão e renderização ---------- */
+
+  var CHAVE_SESSAO = "upper-beneficios-perfil";
+  var PERFIS = {
+    analista: { nome: "Analista de benefícios", inicio: "recebimento" },
+    gestao: { nome: "Gestão de RH", inicio: "visao-geral" }
+  };
+  var ROTAS = { "visao-geral": telaVisaoGeral, recebimento: telaRecebimento, conferencia: telaConferencia,
+                excecoes: telaExcecoes, fechamento: telaFechamento, rescisoes: telaRescisoes };
+  var reduzMovimento = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var contagensAtivas = 0;
+
+  function porId(id) { return document.getElementById(id); }
+
+  // Rota pedida no hash, respeitando o acesso do perfil.
+  function rotaDoHash() {
+    var r = location.hash.replace("#", "");
+    if (!ROTAS[r]) return PERFIS[estado.perfil].inicio;
+    if (r === "visao-geral" && estado.perfil !== "gestao") return "recebimento";
+    return r;
+  }
+
+  function marcarNavegacao(rota) {
+    document.querySelectorAll(".nav a").forEach(function (a) {
+      if (a.dataset.rota === rota) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    var ativo = document.querySelector('.nav a[aria-current="page"]');
+    var lista = ativo ? ativo.closest("ul") : null;
+    if (lista && lista.scrollWidth > lista.clientWidth) {
+      lista.scrollLeft = ativo.offsetLeft - (lista.clientWidth - ativo.offsetWidth) / 2;
+    }
+  }
+
+  // Entrada em cascata: 40 ms entre itens, até 8.
+  function prepararCascata(raiz) {
+    raiz.querySelectorAll("tbody, .indicadores, .cartoes-un, .passos, .lista-resc, .cartoes").forEach(function (grupo) {
+      Array.prototype.slice.call(grupo.children, 0, 8).forEach(function (filho, i) {
+        filho.classList.add("casc");
+        filho.style.setProperty("--i", String(i));
+      });
+    });
+  }
+
+  // O número conta de zero até o valor que já está escrito na tela.
+  function iniciarContagens(raiz) {
+    raiz.querySelectorAll("[data-conta]").forEach(function (el) {
+      var alvo = Number(el.dataset.conta), tipo = el.dataset.tipo, sufixo = el.dataset.sufixo || "";
+      function texto(v) { return (tipo === "moeda" ? fmt(v) : String(v)) + sufixo; }
+      if (reduzMovimento.matches || alvo === 0) { el.textContent = texto(alvo); return; }
+      contagensAtivas++;
+      document.body.dataset.animando = String(contagensAtivas);
+      var inicio = performance.now(), duracao = 700;
+      el.textContent = texto(0);
+      (function quadro(agora) {
+        var p = Math.min(1, (agora - inicio) / duracao);
+        el.textContent = texto(Math.round(alvo * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) requestAnimationFrame(quadro);
+        else { contagensAtivas--; document.body.dataset.animando = String(contagensAtivas); }
+      })(inicio);
+    });
+  }
+
+  function desenharCiclo() {
+    porId("ciclo").replaceChildren(
+      h("strong", null, "Benefícios de janeiro/2027"),
+      h("span", null, "Recebimento até 15/12/2026, conferência de 15 a 20/12, crédito aos colaboradores em 31/12/2026"));
+  }
+
+  // A pista "Role a tabela" aparece só quando a tabela rola por dentro, em qualquer largura.
+  function atualizarDicasRolagem(escopo) {
+    (escopo || document).querySelectorAll(".dica-rolagem").forEach(function (dica) {
+      var rolagem = dica.nextElementSibling;
+      dica.hidden = !(rolagem && rolagem.scrollWidth > rolagem.clientWidth + 1);
+    });
+  }
+  window.addEventListener("resize", function () { atualizarDicasRolagem(document); });
+  document.addEventListener("toggle", function (ev) { atualizarDicasRolagem(ev.target); }, true);
+
+  function render(entrada) {
+    if (!estado.perfil) return;
+    var rota = rotaDoHash();
+    if (location.hash !== "#" + rota) {
+      try { history.replaceState(null, "", "#" + rota); } catch (e) { location.hash = "#" + rota; }
+    }
+    marcarNavegacao(rota);
+    var raiz = porId("tela");
+    raiz.className = entrada ? "entrando" : "";
+    raiz.replaceChildren(ROTAS[rota]());
+    atualizarDicasRolagem(raiz);
+    var ui = estado.ui;
+    var detalhe = raiz.querySelector(".detalhe-resc");
+    if (entrada) {
+      prepararCascata(raiz);
+      iniciarContagens(raiz);
+    } else if (ui.animaDetalhe && detalhe) {
+      detalhe.classList.add("entrando");
+      prepararCascata(detalhe);
+      iniciarContagens(detalhe);
+    }
+    ui.recente = null; ui.pulsoAba = null; ui.recenteAprov = null; ui.recentePasso = null; ui.animaDetalhe = false;
+    var foco = ui.foco;
+    ui.foco = null;
+    if (foco) {
+      var alvo = raiz.querySelector('[data-foco="' + foco + '"]');
+      if (alvo && !alvo.disabled) alvo.focus();
+    }
+  }
+
+  window.addEventListener("hashchange", function () {
+    estado.ui.foco = "titulo";
+    render(true);
+    window.scrollTo(0, 0);
+  });
+
+  /* ---------- Login ---------- */
+
+  // Blur Reveal (modelos/efeitos.html): o texto inteiro fica para leitor de tela.
+  function dividirTexto(raiz) {
+    var texto = raiz.textContent;
+    raiz.textContent = "";
+    var paraLeitor = document.createElement("span");
+    paraLeitor.className = "sp-sr";
+    paraLeitor.textContent = texto;
+    var visual = document.createElement("span");
+    visual.setAttribute("aria-hidden", "true");
+    var indice = 0;
+    texto.split(" ").forEach(function (palavra, posicao, todas) {
+      var caixa = document.createElement("span");
+      caixa.className = "sp-palavra";
+      Array.from(palavra).forEach(function (letra) {
+        var span = document.createElement("span");
+        span.className = "sp-letra";
+        span.style.setProperty("--i", indice++);
+        span.textContent = letra;
+        caixa.appendChild(span);
+      });
+      visual.appendChild(caixa);
+      if (posicao < todas.length - 1) visual.appendChild(document.createTextNode(" "));
+    });
+    raiz.appendChild(paraLeitor);
+    raiz.appendChild(visual);
+  }
+
+  function revelarTitulo() {
+    var titulo = porId("login-titulo");
+    if (!titulo.dataset.pronto) { dividirTexto(titulo); titulo.dataset.pronto = "1"; }
+    titulo.classList.remove("sp-ativo");
+    void titulo.offsetWidth;
+    requestAnimationFrame(function () { titulo.classList.add("sp-ativo"); });
+  }
+
+  function mostrarLogin(focar) {
+    porId("app").hidden = true;
+    porId("btn-perguntas").hidden = true;
+    porId("pular").hidden = true;
+    porId("login").hidden = false;
+    porId("login-cartao").classList.remove("saindo");
+    revelarTitulo();
+    if (focar) porId("login-email").focus();
+  }
+
+  function mostrarApp(animar) {
+    porId("login").hidden = true;
+    porId("preparando").hidden = true;
+    porId("btn-perguntas").hidden = false;
+    porId("pular").hidden = false;
+    porId("nav-perfil").textContent = PERFIS[estado.perfil].nome;
+    document.querySelector('[data-so="gestao"]').hidden = estado.perfil !== "gestao";
+    var app = porId("app");
+    app.hidden = false;
+    if (animar) {
+      app.classList.add("app-entra");
+      setTimeout(function () { app.classList.remove("app-entra"); }, 400);
+    }
+    estado.ui.foco = animar ? "titulo" : null;
+    render(true);
+  }
+
+  var entrando = false;
+  function entrar(perfil) {
+    if (entrando) return;
+    entrando = true;
+    estado.perfil = perfil;
+    try { sessionStorage.setItem(CHAVE_SESSAO, perfil); } catch (e) { /* sem armazenamento, a sessão vale só nesta carga */ }
+    porId("login-cartao").classList.add("saindo");
+    setTimeout(function () {
+      porId("login").hidden = true;
+      porId("preparando").hidden = false;
+      setTimeout(function () { entrando = false; mostrarApp(true); }, reduzMovimento.matches ? 250 : 700);
+    }, reduzMovimento.matches ? 120 : 200);
+  }
+
+  function sair() {
+    try { sessionStorage.removeItem(CHAVE_SESSAO); } catch (e) { /* nada a limpar */ }
+    fecharModal(false);
+    estado.perfil = null;
+    porId("form-login").reset();
+    document.querySelectorAll(".perfil-card").forEach(function (c, i) { c.classList.toggle("marcado", i === 0); });
+    erroLogin("login-email", "");
+    erroLogin("login-senha", "");
+    mostrarLogin(true);
+  }
+
+  function erroLogin(idCampo, mensagem) {
+    var campo = porId(idCampo), erro = porId("erro-" + idCampo);
+    if (mensagem) { erro.textContent = mensagem; erro.hidden = false; campo.setAttribute("aria-invalid", "true"); }
+    else { erro.textContent = ""; erro.hidden = true; campo.removeAttribute("aria-invalid"); }
+  }
+  function perfilEscolhido() {
+    return document.querySelector('#form-login input[name="perfil"]:checked').value;
+  }
+
+  porId("form-login").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var email = porId("login-email").value.trim();
+    var senha = porId("login-senha").value.trim();
+    var msgEmail = !email ? "Informe o e-mail." : (/.+@.+/.test(email) ? "" : "Informe um e-mail válido.");
+    var msgSenha = senha ? "" : "Informe a senha.";
+    erroLogin("login-email", msgEmail);
+    erroLogin("login-senha", msgSenha);
+    if (msgEmail) { porId("login-email").focus(); return; }
+    if (msgSenha) { porId("login-senha").focus(); return; }
+    entrar(perfilEscolhido());
+  });
+  porId("btn-corporativa").addEventListener("click", function () { entrar(perfilEscolhido()); });
+  document.querySelectorAll('#form-login input[name="perfil"]').forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      document.querySelectorAll(".perfil-card").forEach(function (c) {
+        c.classList.toggle("marcado", c.contains(radio) && radio.checked);
+      });
+    });
+  });
+  porId("btn-sair").addEventListener("click", sair);
+  porId("pular").addEventListener("click", function (ev) { ev.preventDefault(); porId("principal").focus(); });
+
+  var botaoPerguntas = porId("btn-perguntas");
+  botaoPerguntas.addEventListener("click", function () {
+    estado.perguntas = !estado.perguntas;
+    botaoPerguntas.textContent = estado.perguntas ? "Ocultar perguntas" : "Mostrar perguntas";
+    render();
+  });
+
+  /* ---------- Abertura ---------- */
+
+  desenharCiclo();
+  var perfilGuardado = null;
+  try { perfilGuardado = sessionStorage.getItem(CHAVE_SESSAO); } catch (e) { /* sem armazenamento */ }
+  if (perfilGuardado && PERFIS[perfilGuardado]) { estado.perfil = perfilGuardado; mostrarApp(false); }
+  else mostrarLogin(false);
+})();
+</script>
+</body>
+</html>
